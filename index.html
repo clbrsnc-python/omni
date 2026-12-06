@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OmniScholar | Universal Open Access Academic Search & Citation Engine</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='35%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23173059'/%3E%3Cstop offset='100%25' stop-color='%23081326'/%3E%3C/radialGradient%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fff1b8'/%3E%3Cstop offset='50%25' stop-color='%23e5b33a'/%3E%3Cstop offset='100%25' stop-color='%23a87212'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23bg)'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='11' transform='rotate(-24 32 32)' fill='none' stroke='url(%23g)' stroke-width='2.4'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='11' transform='rotate(24 32 32)' fill='none' stroke='url(%23g)' stroke-width='2' opacity='0.8'/%3E%3Cpath d='M20 35 L20 43 Q32 50 44 43 L44 35 L32 41 Z' fill='url(%23g)'/%3E%3Cpath d='M32 18 L52 28 L32 38 L12 28 Z' fill='url(%23g)' stroke='%23fff4c4' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M32 28 L46 34 L46 46' fill='none' stroke='%23ffdf85' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='47' r='2.2' fill='%23ffe799'/%3E%3C/svg%3E">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter & JetBrains Mono -->
+    <!-- Google Fonts Cormorant Garamond, Plus Jakarta Sans, Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -104,96 +105,328 @@
 
         body.auth-locked { overflow: auto; }
         body.auth-initializing #auth-screen, body.auth-initializing #app-shell { display: none !important; }
-        #auth-screen { background: radial-gradient(ellipse at center, #1262ad 0%, #084b91 58%, #06366f 100%) !important; }
-        #auth-screen .omni-auth-card { background: linear-gradient(145deg,#071a33 0%,#0a2444 52%,#031329 100%) !important; border: 5px solid #e6bd4e !important; box-shadow: 0 20px 55px rgba(0,0,0,.42), inset 0 0 0 2px rgba(255,235,165,.25), 0 0 26px rgba(230,189,78,.22) !important; color:#fff !important; }
-        #auth-screen .omni-brand-mark { width:min(100%,250px); height:145px; display:flex; align-items:center; justify-content:center; margin-bottom:2px; }
-        #auth-screen .omni-brand-mark svg { width:100%; height:100%; overflow:visible; }
-        #auth-screen .omni-brand-name { margin:0; color:#fff !important; font-family:Georgia,'Times New Roman',serif !important; font-size:clamp(36px,5vw,48px) !important; line-height:1.05; font-weight:700 !important; letter-spacing:.01em !important; text-shadow:0 2px 2px rgba(0,0,0,.2); }
-        #auth-screen .omni-brand-name strong { color:#ffdc79 !important; font-weight:700 !important; }
-        #auth-screen .omni-brand-subtitle { color:#e5efff !important; font-family:Georgia,'Times New Roman',serif !important; font-size:14px !important; letter-spacing:.08em; }
-        #auth-screen h2 { color:#f8fafc !important; font-family:Georgia,'Times New Roman',serif !important; font-size:20px !important; }
-        #auth-screen #auth-google-button { min-height:62px; border:2px solid #e6bd4e !important; border-radius:14px !important; font-family:Arial,sans-serif; font-size:25px !important; }
-        #auth-screen .omni-auth-credit { border-top:1px solid rgba(255,231,166,.35); margin-top:22px; padding-top:18px; }
-        #auth-screen .omni-auth-credit p { margin:0; color:#dceaff !important; font-family:Georgia,'Times New Roman',serif !important; font-size:14px !important; font-style:italic; letter-spacing:.025em; }
-        #auth-screen .omni-auth-credit strong { display:block; margin-top:4px; color:#ffdc79 !important; font-family:Georgia,'Times New Roman',serif !important; font-size:18px !important; font-weight:700; }
-        #auth-screen #auth-notice { color:#f8fafc; }
-
+        #auth-loading-screen {
+            background: radial-gradient(ellipse 80% 62% at 50% 24%, #173059 0%, #0d1e3b 48%, #071124 84%, #040b18 100%) !important;
+        }
+        #auth-screen {
+            position: relative;
+            overflow-x: hidden;
+            background: radial-gradient(ellipse 80% 62% at 50% 24%, #173059 0%, #0d1e3b 48%, #071124 84%, #040b18 100%) !important;
+            color: #f8fafc !important;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        #auth-screen .omni-auth-backdrop-dots {
+            background-image: radial-gradient(rgba(244, 206, 118, 0.16) 1px, transparent 1px);
+            background-size: 16px 16px;
+            mask-image: radial-gradient(ellipse 72% 58% at 50% 30%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 76%);
+            -webkit-mask-image: radial-gradient(ellipse 72% 58% at 50% 30%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 76%);
+        }
+        #auth-screen .omni-brand-mark { width: min(100%, 270px); height: 158px; display: flex; align-items: center; justify-content: center; }
+        #auth-screen .omni-brand-mark svg { width: 100%; height: 100%; overflow: visible; }
+        #auth-screen .omni-brand-name {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+            font-size: clamp(2.85rem, 7vw, 4.75rem) !important;
+            line-height: 0.98;
+            font-weight: 700 !important;
+            letter-spacing: -0.015em !important;
+            text-wrap: balance;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+        #auth-screen .omni-brand-name .omni-part { color: #ffffff !important; }
+        #auth-screen .omni-brand-name .scholar-part {
+            background-image: linear-gradient(180deg, #fff3c4 0%, #ebc04e 52%, #c98f1c 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+        }
+        #auth-screen .omni-brand-kicker {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #ffe494 !important;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+        }
+        #auth-screen .omni-brand-lead {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: #ffffff !important;
+            font-size: clamp(1rem, 2.2vw, 1.3rem);
+            font-weight: 600;
+            line-height: 1.45;
+            text-wrap: balance;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        }
+        #auth-screen .omni-pillar-card {
+            background: rgba(255, 253, 248, 0.96);
+            border: 1px solid rgba(232, 190, 96, 0.55);
+            box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.55);
+        }
+        #auth-screen #auth-google-button {
+            min-height: 58px;
+            background: linear-gradient(180deg, #ffffff 0%, #fffdf7 100%) !important;
+            border: 2px solid #e6ba4c !important;
+            box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.52), 0 0 24px rgba(230, 186, 76, 0.22);
+            color: #18120b !important;
+            transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, border-color 180ms ease;
+        }
+        #auth-screen #auth-google-button:hover {
+            transform: translateY(-1px);
+            border-color: #ffe28a !important;
+            box-shadow: 0 20px 42px -10px rgba(0, 0, 0, 0.6), 0 0 30px rgba(242, 204, 102, 0.34);
+        }
+        #auth-screen #auth-google-button:active { transform: translateY(0); }
+        #auth-screen .omni-repo-tile {
+            background: rgba(255, 253, 249, 0.95);
+            border: 1px solid rgba(232, 190, 96, 0.42);
+            box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+        }
+        #auth-screen .omni-repo-tile:hover {
+            transform: translateY(-1px);
+            background: #ffffff;
+            border-color: #f0c75e;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #auth-screen #auth-google-button, #auth-screen .omni-repo-tile { transition: none; }
+        }
         @media (max-width: 640px) {
-            #auth-screen { padding: 12px !important; align-items: center !important; }
-            #auth-screen .omni-auth-card {
-                width: 94vw !important;
-                max-width: none !important;
-                min-height: 78svh;
-                padding: 26px 20px !important;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                gap: 16px !important;
-            }
-            #auth-screen .omni-brand-mark { height: 118px; width: min(100%, 220px); }
+            #auth-screen .omni-brand-mark { height: 132px; width: min(100%, 224px); }
         }
     </style>
     <meta name="google-site-verification" content="saLjcU2g9RJWMfI5BpgBeiT6dmypuT-lbnN3TY74nh4" />
 </head>
 <body class="h-full flex flex-col font-sans bg-sky-50 text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-900 auth-locked auth-initializing">
     <!-- Brief neutral screen while Neon restores/checks the saved session. -->
-    <section id="auth-loading-screen" class="min-h-screen w-full flex items-center justify-center p-4 bg-sky-50">
-        <div class="text-center text-slate-600">
-            <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-sky-200 border-t-sky-600"></div>
+    <section id="auth-loading-screen" class="min-h-screen w-full flex items-center justify-center p-4">
+        <div class="text-center text-amber-100">
+            <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-amber-200/30 border-t-amber-300"></div>
             <p class="mt-3 text-sm font-medium">Checking your secure Neon session…</p>
         </div>
     </section>
 
-    <!-- Authentication Gate -->
-    <section id="auth-screen" class="min-h-screen w-full flex items-center justify-center p-4 bg-sky-50">
-        <div class="omni-auth-card w-full max-w-2xl rounded-[28px] p-8 md:p-10 space-y-5 text-center">
-            <div class="text-center space-y-3">
-                <div class="omni-brand-mark mx-auto" aria-label="OmniScholar academic emblem">
-                    <svg viewBox="0 0 240 150" role="img" aria-label="Academic graduation cap inside a tilted golden orbital ellipse">
-                        <defs>
-                            <linearGradient id="capGold" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0" stop-color="#fff4c2"/>
-                                <stop offset="0.52" stop-color="#e9c15b"/>
-                                <stop offset="1" stop-color="#c18a24"/>
-                            </linearGradient>
-                        </defs>
-                        <ellipse cx="120" cy="75" rx="105" ry="43" transform="rotate(-24 120 75)"
-                                 fill="none" stroke="url(#capGold)" stroke-width="5.5"/>
-                        <path d="M17 89 Q34 119 67 126" fill="none" stroke="#f5d77e" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M218 60 Q205 34 179 24" fill="none" stroke="#f5d77e" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M120 37 L185 67 L120 98 L55 67 Z"
-                              fill="url(#capGold)" stroke="#fff0b0" stroke-width="2.5" stroke-linejoin="round"/>
-                        <path d="M82 80 L82 101 Q120 126 158 101 L158 80 L120 99 Z"
-                              fill="#f4d783" stroke="#c18a24" stroke-width="2.2" stroke-linejoin="round"/>
-                        <path d="M185 67 L185 105" fill="none" stroke="#f5d77e" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M179 105 Q185 116 191 105 L188 123 L182 123 Z"
-                              fill="url(#capGold)" stroke="#d4a63d" stroke-width="1.2"/>
-                        <circle cx="17" cy="89" r="4" fill="#fff0b0"/>
-                    </svg>
+    <!-- Authentication Gate (Archival Alabaster & Burnished Gold Editorial) -->
+    <section id="auth-screen" class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-8 sm:py-12">
+        <!-- Subtle dotted world-atlas atmosphere -->
+        <div class="omni-auth-backdrop-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+        <!-- Delicate silk-gold corner light arcs -->
+        <svg class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-44 opacity-45" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="silkGoldLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#c9a152" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#c9a152" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="silkGoldRight" x1="100%" y1="0%" x2="0%" y2="0%">
+                    <stop offset="0%" stop-color="#c9a152" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#c9a152" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <path d="M0,130 C210,175 340,210 580,220 L0,220 Z" fill="url(#silkGoldLeft)"/>
+            <path d="M1440,120 C1230,170 1100,208 860,220 L1440,220 Z" fill="url(#silkGoldRight)"/>
+        </svg>
+
+        <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center">
+            <!-- Burnished Gold Orbital Graduation Cap Emblem with 6 Discipline Medallions -->
+            <div class="omni-brand-mark mx-auto mb-1" aria-label="OmniScholar scholarly emblem">
+                <svg viewBox="0 0 320 190" role="img" aria-label="Golden graduation cap encircled by golden academic orbits">
+                    <defs>
+                        <linearGradient id="goldCapTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fff1b8"/>
+                            <stop offset="45%" stop-color="#dfa937"/>
+                            <stop offset="100%" stop-color="#9c6b12"/>
+                        </linearGradient>
+                        <linearGradient id="goldCapBase" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#e6b647"/>
+                            <stop offset="100%" stop-color="#8c5b0b"/>
+                        </linearGradient>
+                        <linearGradient id="orbitGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f8e096"/>
+                            <stop offset="50%" stop-color="#c99326"/>
+                            <stop offset="100%" stop-color="#f2d27a"/>
+                        </linearGradient>
+                        <filter id="softGoldShadow" x="-15%" y="-15%" width="130%" height="130%">
+                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#7a5310" flood-opacity="0.18"/>
+                        </filter>
+                    </defs>
+
+                    <g fill="none" stroke="url(#orbitGold)" stroke-linecap="round">
+                        <ellipse cx="160" cy="95" rx="108" ry="44" transform="rotate(-24 160 95)" stroke-width="2.6"/>
+                        <ellipse cx="160" cy="95" rx="108" ry="44" transform="rotate(24 160 95)" stroke-width="2.4" opacity="0.92"/>
+                        <ellipse cx="160" cy="95" rx="68" ry="74" transform="rotate(-8 160 95)" stroke-width="2" opacity="0.82"/>
+                    </g>
+
+                    <circle cx="114" cy="48" r="4.5" fill="#f7de8c" stroke="#c89226" stroke-width="1"/>
+                    <circle cx="222" cy="126" r="4.5" fill="#f7de8c" stroke="#c89226" stroke-width="1"/>
+                    <circle cx="100" cy="112" r="3.8" fill="#f7de8c" stroke="#c89226" stroke-width="1"/>
+
+                    <g filter="url(#softGoldShadow)">
+                        <path d="M116 104 L116 126 Q160 148 204 126 L204 104 L160 123 Z" fill="url(#goldCapBase)" stroke="#fff0b5" stroke-width="1.4" stroke-linejoin="round"/>
+                        <path d="M160 58 L226 88 L160 119 L94 88 Z" fill="url(#goldCapTop)" stroke="#fff4c4" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M160 88 L206 105 L206 135" fill="none" stroke="#f5d57a" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M201 135 Q206 144 211 135 L209 151 L203 151 Z" fill="url(#goldCapTop)" stroke="#8c5b0b" stroke-width="0.9"/>
+                        <circle cx="160" cy="88" r="3.5" fill="#fff3be" stroke="#9e6c12" stroke-width="1"/>
+                    </g>
+
+                    <g stroke="#c69536" stroke-width="1.2">
+                        <circle cx="160" cy="22" r="14" fill="#fffdf8"/>
+                        <path d="M152 19 Q156 17 160 20 Q164 17 168 19 L168 27 Q164 25 160 27 Q156 25 152 27 Z" fill="none" stroke="#8a5c14" stroke-width="1.4"/>
+                        <line x1="160" y1="20" x2="160" y2="27" stroke="#8a5c14" stroke-width="1.2"/>
+
+                        <circle cx="238" cy="54" r="14" fill="#fffdf8"/>
+                        <rect x="232" y="47" width="12" height="14" rx="1.5" fill="none" stroke="#8a5c14" stroke-width="1.3"/>
+                        <line x1="235" y1="51" x2="241" y2="51" stroke="#8a5c14" stroke-width="1.2"/>
+                        <line x1="235" y1="54" x2="241" y2="54" stroke="#8a5c14" stroke-width="1.2"/>
+                        <line x1="235" y1="57" x2="239" y2="57" stroke="#8a5c14" stroke-width="1.2"/>
+
+                        <circle cx="242" cy="134" r="14" fill="#fffdf8"/>
+                        <rect x="235" y="135" width="3" height="5" fill="#8a5c14" stroke="none"/>
+                        <rect x="240" y="131" width="3" height="9" fill="#8a5c14" stroke="none"/>
+                        <rect x="245" y="127" width="3" height="13" fill="#8a5c14" stroke="none"/>
+
+                        <circle cx="160" cy="168" r="14" fill="#fffdf8"/>
+                        <circle cx="158" cy="165" r="4.5" fill="none" stroke="#8a5c14" stroke-width="1.4"/>
+                        <line x1="161.5" y1="168.5" x2="166" y2="173" stroke="#8a5c14" stroke-width="1.8" stroke-linecap="round"/>
+
+                        <circle cx="78" cy="134" r="14" fill="#fffdf8"/>
+                        <ellipse cx="78" cy="134" rx="8" ry="3.2" transform="rotate(-35 78 134)" fill="none" stroke="#8a5c14" stroke-width="1.1"/>
+                        <ellipse cx="78" cy="134" rx="8" ry="3.2" transform="rotate(35 78 134)" fill="none" stroke="#8a5c14" stroke-width="1.1"/>
+                        <circle cx="78" cy="134" r="1.6" fill="#8a5c14" stroke="none"/>
+
+                        <circle cx="82" cy="54" r="14" fill="#fffdf8"/>
+                        <line x1="82" y1="62" x2="82" y2="51" stroke="#8a5c14" stroke-width="1.4" stroke-linecap="round"/>
+                        <circle cx="82" cy="49" r="3.5" fill="none" stroke="#8a5c14" stroke-width="1.2"/>
+                        <circle cx="77.5" cy="53" r="2.6" fill="none" stroke="#8a5c14" stroke-width="1.2"/>
+                        <circle cx="86.5" cy="53" r="2.6" fill="none" stroke="#8a5c14" stroke-width="1.2"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Display Wordmark -->
+            <h1 class="omni-brand-name"><span class="omni-part">Omni</span><span class="scholar-part">Scholar</span></h1>
+
+            <!-- Curved Golden Accent Swoop -->
+            <svg class="w-56 sm:w-64 h-3 mt-1 mb-2.5" viewBox="0 0 260 14" aria-hidden="true">
+                <path d="M12,11 Q130,-2 248,11" fill="none" stroke="url(#orbitGold)" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Sub-heading with flanking hairline rules -->
+            <div class="flex items-center justify-center gap-3 w-full max-w-xl mb-3 px-2">
+                <span class="hidden sm:block h-px flex-1 bg-gradient-to-r from-transparent to-amber-300/60"></span>
+                <p class="omni-brand-kicker text-xs sm:text-sm font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] leading-snug text-center">Academic Search &amp; Citation Engine</p>
+                <span class="hidden sm:block h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60"></span>
+            </div>
+
+            <!-- Lead Statement -->
+            <p class="omni-brand-lead max-w-2xl mb-7 px-2">A web-based, 100% legal Open Access academic search and citation engine</p>
+
+            <!-- 3 Core Scholarly Pillars -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl mb-7">
+                <div class="omni-pillar-card rounded-2xl px-4 py-3 flex items-center gap-3 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
+                        <i class="fa-solid fa-lock-open text-base"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-stone-900 leading-tight">Open Access</div>
+                        <div class="text-xs text-stone-700 truncate">100% legal full-text works</div>
+                    </div>
                 </div>
-                <h1 class="omni-brand-name"><span>Omni</span><strong>Scholar</strong></h1>
-                <p class="omni-brand-subtitle">Scholarly Search &amp; Citation Engine</p>
+                <div class="omni-pillar-card rounded-2xl px-4 py-3 flex items-center gap-3 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
+                        <i class="fa-solid fa-layer-group text-base"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-stone-900 leading-tight">9 Global Repositories</div>
+                        <div class="text-xs text-stone-700 truncate">Synchronized parallel search</div>
+                    </div>
+                </div>
+                <div class="omni-pillar-card rounded-2xl px-4 py-3 flex items-center gap-3 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
+                        <i class="fa-solid fa-quote-left text-base"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-stone-900 leading-tight">Cite &amp; Export</div>
+                        <div class="text-xs text-stone-700 truncate">APA, MLA, Chicago, IEEE &amp; BibTeX</div>
+                    </div>
+                </div>
             </div>
-            <div id="auth-notice" class="hidden rounded-xl p-3 text-xs" role="status" aria-live="polite"></div>
-            <div id="auth-config-warning" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
-                Neon is not configured yet. Replace <code>NEON_AUTH_URL</code> and <code>NEON_DATA_API_URL</code> in this file (see <code>SETUP_NEON.md</code>).
+
+            <!-- Notices & Focal Google Sign-In CTA -->
+            <div class="w-full max-w-md space-y-3 mb-9">
+                <div id="auth-notice" class="hidden rounded-xl p-3.5 text-xs leading-relaxed text-left" role="status" aria-live="polite"></div>
+                <div id="auth-config-warning" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                    Neon is not configured yet. Replace <code>NEON_AUTH_URL</code> and <code>NEON_DATA_API_URL</code> in this file (see <code>SETUP_NEON.md</code>).
+                </div>
+                <div id="auth-login-panel" class="space-y-2.5">
+                    <button id="auth-google-button" type="button" class="w-full flex items-center justify-center gap-3 rounded-2xl px-6 py-3.5 text-lg font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
+                        <svg viewBox="0 0 48 48" class="h-6 w-6 shrink-0" aria-hidden="true">
+                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.28 5.65c4.25-3.92 7.5-9.7 7.5-17.3z"/>
+                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.28-5.65c-2.02 1.35-4.6 2.15-8.62 2.15-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/>
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.53 13.22l7.98 6.19C12.4 13.72 17.71 9.5 24 9.5z"/>
+                        </svg>
+                        <span class="whitespace-nowrap">Continue with <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>
+                    </button>
+                    <p class="text-xs text-amber-100/85 font-medium">Authorized researcher access <span aria-hidden="true">·</span> Powered by Neon</p>
+                </div>
             </div>
-            <div id="auth-login-panel" class="space-y-3">
-                <h2 class="text-lg font-bold text-slate-800">Sign in</h2>
-                <button id="auth-google-button" type="button" class="w-full flex items-center justify-center gap-3 rounded-xl border border-[#d8b65b] bg-white py-3 text-sm font-bold text-slate-800 shadow-md hover:bg-[#fffdf6] cursor-pointer">
-                    <svg viewBox="0 0 48 48" class="h-6 w-6" aria-hidden="true">
-                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.28 5.65c4.25-3.92 7.5-9.7 7.5-17.3z"/>
-                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.28-5.65c-2.02 1.35-4.6 2.15-8.62 2.15-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                        <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/>
-                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.53 13.22l7.98 6.19C12.4 13.72 17.71 9.5 24 9.5z"/>
-                    </svg>
-                    <span>Continue with <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>
-                </button>
+
+            <!-- Authentic 9 Synchronized Global Scholarly Repositories Strip -->
+            <div class="w-full max-w-5xl">
+                <div class="flex items-center justify-center gap-3 mb-4 px-2">
+                    <span class="hidden sm:block h-px flex-1 bg-gradient-to-r from-transparent to-amber-300/60"></span>
+                    <span class="omni-brand-kicker text-xs sm:text-sm font-bold uppercase tracking-[0.1em] sm:tracking-[0.2em] leading-snug text-center">Search Across 9 Global Scholarly Repositories</span>
+                    <span class="hidden sm:block h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60"></span>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-globe text-sm text-amber-800" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">OpenAlex</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">250M+ Works</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-cubes text-sm text-amber-700" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">CORE</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Repositories</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-atom text-sm text-red-800" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">arXiv</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Preprints</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-book text-sm text-orange-700" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">DOAJ</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">OA Journals</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-book-open text-sm text-amber-800" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">DOAB</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">OA Books</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-dna text-sm text-rose-700" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Europe PMC</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Biomedical</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-unlock text-sm text-emerald-800" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Unpaywall</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">PDF Resolver</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-brain text-sm text-sky-800" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Semantic</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Scholar Graph</span>
+                    </div>
+                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-key text-sm text-amber-700" aria-hidden="true"></i>
+                        <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Scopus OA</span>
+                        <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Elsevier OA</span>
+                    </div>
+                </div>
             </div>
-            <p class="text-[10px] text-center text-slate-300/80">Secure account access powered by Neon</p>
-            <div class="omni-auth-credit">
-                <p>Conceptualized and developed by</p>
-                <strong>Dr. Joydip Chandra</strong>
+
+            <!-- Curatorial Author Credit -->
+            <div class="mt-8 pt-4 border-t border-amber-200/25 w-full max-w-md text-xs text-amber-50/90">
+                Conceptualized and developed by <strong class="font-semibold text-[#ffe494]">Dr. Joydip Chandra</strong>
             </div>
         </div>
     </section>
@@ -436,7 +669,7 @@
         </div>
 
         <div class="mt-8 mb-6 text-center text-xs text-slate-500 border-t border-slate-900 pt-4">
-            <i>Conceptualized by:</i> <b class="text-slate-400">Dr. Joydip Chandra, BRSC</b>
+            <i>Conceptualized by:</i> <b class="text-slate-400">Dr. Joydip Chandra</b>
         </div>
     </div>
 
@@ -456,10 +689,16 @@
         window.omniUser = null;
         window.omniAccessToken = null;
 
-        function authMessage(message, isError = false) {
+        function authMessage(message, tone = false) {
             const el = document.getElementById('auth-notice');
             el.textContent = message;
-            el.className = `rounded-xl p-3 text-xs ${isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`;
+            let toneClass = 'bg-emerald-50/95 text-emerald-900 border border-emerald-300 shadow-lg';
+            if (tone === 'soft') {
+                toneClass = 'bg-amber-50/95 text-stone-900 border border-amber-300 shadow-lg';
+            } else if (tone === true || tone === 'error') {
+                toneClass = 'bg-rose-50/95 text-rose-900 border border-rose-300 shadow-lg';
+            }
+            el.className = `rounded-xl p-3.5 text-xs leading-relaxed text-left ${toneClass}`;
             el.classList.remove('hidden');
         }
 
@@ -554,10 +793,10 @@
         async function enterOmniWorkspace(user) {
             const { allowed, isAdmin } = await checkUserAuthorization(user);
             if (!allowed) {
-                const blockedEmail = user?.email || 'This account';
+                const blockedEmail = user?.email || 'Your account';
                 await window.omniNeon.auth.signOut().catch(() => {});
                 await leaveOmniWorkspace();
-                authMessage(`Access denied: ${blockedEmail} is not on the authorized Gmail list. Please contact the administrator.`, true);
+                authMessage(`Thank you for your interest in OmniScholar. ${blockedEmail} is not currently on the authorized researcher list. Please contact the administrator to request access.`, 'soft');
                 return;
             }
             window.omniUser = user;
