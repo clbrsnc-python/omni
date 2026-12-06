@@ -440,7 +440,7 @@
     <script type="module">
         import { createClient } from 'https://cdn.jsdelivr.net/npm/@neondatabase/neon-js/+esm';
 
-        // CONFIGURATION: replace these 3 values before deploying to GitHub Pages.
+        // CONFIGURATION: your Neon Auth + Data API URLs (and optional Cloudflare Worker URL).
         const NEON_AUTH_URL = 'https://ep-noisy-field-bi9mg5p0.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth';
         const NEON_DATA_API_URL = 'https://ep-noisy-field-bi9mg5p0.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1';
         const OMNI_WORKER_URL = 'YOUR_CLOUDFLARE_WORKER_URL'; // e.g. https://omnischolar-scopus-worker.yourname.workers.dev
@@ -500,6 +500,21 @@
             return data;
         };
 
+        async function isUserAuthorized(user) {
+            if (!window.omniNeon || !user?.email) return false;
+            const normalized = String(user.email).trim().toLowerCase();
+            try {
+                const [{ data: allowedRows }, { data: profile }] = await Promise.all([
+                    window.omniNeon.from('allowed_emails').select('email').eq('email', normalized).limit(1),
+                    window.omniNeon.from('profiles').select('is_admin').eq('id', user.id).maybeSingle(),
+                ]);
+                return Boolean((allowedRows && allowedRows.length > 0) || profile?.is_admin);
+            } catch (e) {
+                console.error('Allowlist verification failed:', e);
+                return false;
+            }
+        }
+
         async function syncUserProfile(user) {
             if (!window.omniNeon || !user) return;
             try {
@@ -531,6 +546,14 @@
         }
 
         async function enterOmniWorkspace(user) {
+            const allowed = await isUserAuthorized(user);
+            if (!allowed) {
+                const blockedEmail = user?.email || 'This account';
+                await window.omniNeon.auth.signOut().catch(() => {});
+                await leaveOmniWorkspace();
+                authMessage(`Access denied: ${blockedEmail} is not on the authorized Gmail list. Please contact the administrator.`, true);
+                return;
+            }
             window.omniUser = user;
             const userName = user?.name || user?.user_metadata?.full_name || user?.email || 'User';
             const el = document.getElementById('auth-state-username');
