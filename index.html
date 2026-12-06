@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="min-h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -68,16 +68,68 @@
         input, select { color: #111827 !important; }
         .placeholder-slate-500::placeholder { color: #64748b !important; }
 
-        header { background: rgba(255,255,255,0.98) !important; border-color: #99f6e4 !important; }
-        header .bg-clip-text {
-            background-image: linear-gradient(90deg, #0f766e, #6d28d9) !important;
-            -webkit-background-clip: text !important; background-clip: text !important;
+        #app-shell { overflow-x: clip; }
+        #app-shell > header {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: radial-gradient(ellipse 85% 180% at 20% 0%, #173059 0%, #0d1e3b 52%, #071124 100%) !important;
+            border-color: rgba(232, 190, 96, 0.36) !important;
+            box-shadow: 0 10px 26px -12px rgba(4, 11, 24, 0.65) !important;
+            color: #f8fafc !important;
         }
-        header .text-slate-400 { color: #334155 !important; }
-        header .bg-slate-800\/80 { background-color: #f0fdfa !important; }
-        .header-scopus-btn { background: #ffffff !important; color: #111827 !important; border: 1px solid #99f6e4 !important; }
-        .header-scopus-btn:hover { background: #ecfeff !important; }
-        .header-citation-btn { background: linear-gradient(90deg, #0f766e, #6d28d9) !important; color: #ffffff !important; box-shadow: 0 8px 20px rgba(109,40,217,.18) !important; }
+        .omni-header-wordmark {
+            font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.015em !important;
+            line-height: 0.96 !important;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.38);
+        }
+        .omni-header-wordmark .omni-part { color: #ffffff !important; }
+        .omni-header-wordmark .scholar-part {
+            background-image: linear-gradient(180deg, #fff3c4 0%, #ebc04e 52%, #c98f1c 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            color: transparent !important;
+        }
+        .omni-header-oa-tag {
+            background: rgba(16, 185, 129, 0.14) !important;
+            color: #a7f3d0 !important;
+            border: 1px solid rgba(110, 231, 183, 0.36) !important;
+        }
+        .omni-header-subtitle { color: #cbd5e1 !important; }
+        .omni-header-credit { color: #e2e8f0 !important; }
+        .omni-credit-gold { color: #ffe494 !important; font-weight: 700; }
+        .omni-header-user { color: #f8fafc !important; }
+        .omni-header-signout { color: #e2e8f0 !important; }
+        .omni-header-signout:hover { color: #fca5a5 !important; }
+        .header-admin-btn {
+            background: rgba(167, 139, 250, 0.18) !important;
+            color: #ede9fe !important;
+            border: 1px solid rgba(196, 181, 253, 0.45) !important;
+        }
+        .header-admin-btn:hover { background: rgba(167, 139, 250, 0.30) !important; }
+        .header-scopus-btn {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(232, 190, 96, 0.44) !important;
+        }
+        .header-scopus-btn:hover { background: rgba(232, 190, 96, 0.16) !important; border-color: #f0c75e !important; }
+        .omni-hdr-scopus-active { color: #ffe494 !important; font-weight: 700; }
+        .omni-hdr-scopus-idle { color: #f8fafc !important; }
+        .header-citation-btn {
+            background: linear-gradient(180deg, #fff1be 0%, #ebc04e 55%, #cf9522 100%) !important;
+            color: #161007 !important;
+            border: 1px solid #ffe494 !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+        .header-citation-btn:hover { filter: brightness(1.06); }
+        .header-citation-count {
+            background: #0d1e3b !important;
+            color: #fff3c4 !important;
+            font-variant-numeric: tabular-nums;
+        }
 
         .database-tile { background: #ffffff !important; border-color: #cbd5e1 !important; }
         .database-tile.database-active { background: linear-gradient(135deg, #ecfeff, #f5f3ff) !important; border-color: #14b8a6 !important; box-shadow: 0 2px 8px rgba(15,118,110,.08); }
@@ -432,39 +484,80 @@
     </section>
 
     <!-- Main Application Shell -->
-    <div id="app-shell" class="hidden w-full overflow-x-hidden">
-        <header class="border-b border-slate-800/80 bg-slate-900/90 sticky top-0 z-40 backdrop-blur-md shadow-lg">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2.5">
-                <div class="flex items-center space-x-3 min-w-0">
-                    <div class="bg-gradient-to-tr from-sky-500 to-indigo-600 p-2 sm:p-2.5 rounded-xl text-white shadow-lg shadow-sky-500/20 shrink-0">
-                        <i class="fa-solid fa-graduation-cap text-lg sm:text-xl"></i>
+    <div id="app-shell" class="hidden min-h-screen w-full overflow-x-clip">
+        <header class="border-b sticky top-0 z-40 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-14 sm:min-h-16 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <!-- Burnished Gold Orbital Graduation Cap Emblem (from Login Page) -->
+                    <div class="w-12 h-8 sm:w-16 sm:h-11 shrink-0 flex items-center justify-center" aria-label="OmniScholar scholarly emblem">
+                        <svg viewBox="0 0 320 192" class="w-full h-full block" role="img" aria-label="Golden graduation cap encircled by golden academic orbits">
+                            <defs>
+                                <linearGradient id="hdrGoldCapTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fff1b8"/>
+                                    <stop offset="45%" stop-color="#dfa937"/>
+                                    <stop offset="100%" stop-color="#9c6b12"/>
+                                </linearGradient>
+                                <linearGradient id="hdrGoldCapBase" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#e6b647"/>
+                                    <stop offset="100%" stop-color="#8c5b0b"/>
+                                </linearGradient>
+                                <linearGradient id="hdrOrbitGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f8e096"/>
+                                    <stop offset="50%" stop-color="#c99326"/>
+                                    <stop offset="100%" stop-color="#f2d27a"/>
+                                </linearGradient>
+                            </defs>
+                            <g fill="none" stroke="url(#hdrOrbitGold)" stroke-linecap="round">
+                                <ellipse cx="160" cy="95" rx="108" ry="44" transform="rotate(-24 160 95)" stroke-width="3.2"/>
+                                <ellipse cx="160" cy="95" rx="108" ry="44" transform="rotate(24 160 95)" stroke-width="2.8" opacity="0.92"/>
+                                <ellipse cx="160" cy="95" rx="68" ry="74" transform="rotate(-8 160 95)" stroke-width="2.4" opacity="0.82"/>
+                            </g>
+                            <circle cx="114" cy="48" r="5" fill="#f7de8c" stroke="#c89226" stroke-width="1.2"/>
+                            <circle cx="222" cy="126" r="5" fill="#f7de8c" stroke="#c89226" stroke-width="1.2"/>
+                            <circle cx="100" cy="112" r="4.2" fill="#f7de8c" stroke="#c89226" stroke-width="1.2"/>
+                            <g>
+                                <path d="M116 104 L116 126 Q160 148 204 126 L204 104 L160 123 Z" fill="url(#hdrGoldCapBase)" stroke="#fff0b5" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M160 58 L226 88 L160 119 L94 88 Z" fill="url(#hdrGoldCapTop)" stroke="#fff4c4" stroke-width="2.2" stroke-linejoin="round"/>
+                                <path d="M160 88 L206 105 L206 135" fill="none" stroke="#f5d57a" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M201 135 Q206 144 211 135 L209 151 L203 151 Z" fill="url(#hdrGoldCapTop)" stroke="#8c5b0b" stroke-width="1"/>
+                                <circle cx="160" cy="88" r="4" fill="#fff3be" stroke="#9e6c12" stroke-width="1"/>
+                            </g>
+                            <g stroke="#c69536" stroke-width="1.6">
+                                <circle cx="160" cy="22" r="14" fill="#fffdf8"/>
+                                <circle cx="238" cy="54" r="14" fill="#fffdf8"/>
+                                <circle cx="242" cy="134" r="14" fill="#fffdf8"/>
+                                <circle cx="160" cy="168" r="14" fill="#fffdf8"/>
+                                <circle cx="78" cy="134" r="14" fill="#fffdf8"/>
+                                <circle cx="82" cy="54" r="14" fill="#fffdf8"/>
+                            </g>
+                        </svg>
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-sky-400 via-indigo-300 to-white">OmniScholar</span>
-                            <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+                            <span class="omni-header-wordmark text-2xl sm:text-[28px] whitespace-nowrap"><span class="omni-part">Omni</span><span class="scholar-part">Scholar</span></span>
+                            <span class="omni-header-oa-tag text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap">
                                 100% Legal Open Access
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-400 font-medium hidden sm:block">Universal Scholarly Search &amp; Citation Engine</p>
-                        <p class="text-[11px] sm:text-[12px] text-slate-500 mt-0.5 truncate"><span class="font-semibold">Conceptualized and developed by</span> <span style="color: #d4af37; font-weight: bold;">Dr. Joydip Chandra</span></p>
+                        <p class="omni-header-subtitle text-[11px] font-medium hidden sm:block">Universal Scholarly Search &amp; Citation Engine</p>
+                        <p class="omni-header-credit text-[11px] sm:text-[12px] mt-0.5 truncate"><span class="font-medium">Conceptualized and developed by</span> <span class="omni-credit-gold">Dr. Joydip Chandra</span></p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
-                    <span id="auth-state-username" class="text-xs font-semibold text-slate-200 max-w-[140px] truncate" title="Signed-in user"></span>
-                    <a id="auth-admin-link" href="./admin.html" class="hidden items-center space-x-1.5 px-2.5 py-1.5 text-xs font-bold rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-800 border border-violet-300 transition whitespace-nowrap" title="Open Admin Dashboard">
+                    <span id="auth-state-username" class="omni-header-user text-xs font-semibold max-w-[140px] truncate" title="Signed-in user"></span>
+                    <a id="auth-admin-link" href="./admin.html" class="header-admin-btn hidden items-center space-x-1.5 px-2.5 py-1.5 text-xs font-bold rounded-xl transition whitespace-nowrap" title="Open Admin Dashboard">
                         <i class="fa-solid fa-shield-halved text-[11px]"></i>
                         <span>Admin</span>
                     </a>
-                    <button id="auth-state-signout" type="button" class="text-xs text-slate-300 hover:text-red-400 whitespace-nowrap px-1.5 py-1" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+                    <button id="auth-state-signout" type="button" class="omni-header-signout text-xs font-medium whitespace-nowrap px-1.5 py-1 transition" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
                     <button onclick="toggleScopusModal()" class="header-scopus-btn flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl transition whitespace-nowrap">
-                        <i class="fa-solid fa-key text-amber-400"></i>
-                        <span id="scopus-status-text">Scopus Key</span>
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <span id="scopus-status-text" class="omni-hdr-scopus-idle">Scopus Key</span>
                     </button>
-                    <button onclick="toggleCitationModal()" class="header-citation-btn relative flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition transform active:scale-95 whitespace-nowrap">
+                    <button onclick="toggleCitationModal()" class="header-citation-btn relative flex items-center space-x-1.5 px-3 py-1.5 text-xs font-bold rounded-xl transition transform active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-quote-right"></i>
                         <span>Citations &amp; Export</span>
-                        <span id="selected-count-badge" class="ml-1 px-2 py-0.5 bg-white text-sky-900 rounded-full text-[10px] font-bold">0</span>
+                        <span id="selected-count-badge" class="header-citation-count ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold">0</span>
                     </button>
                 </div>
             </div>
@@ -535,7 +628,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-1">
                 <!-- Faceted Filter Sidebar -->
                 <aside class="lg:col-span-1 space-y-5">
-                    <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-4 sticky top-20 glass-panel shadow-lg">
+                    <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-4 lg:sticky lg:top-24 glass-panel shadow-lg">
                         <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-800/80">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
                                 <i class="fa-solid fa-filter text-sky-400"></i> Faceted Refinement
@@ -680,7 +773,7 @@
         // CONFIGURATION: Optional Cloudflare Worker proxy URL (solves Jio/Airtel mobile DNS blocks on *.aws.neon.tech).
         // Leave empty '' to connect directly to Neon, or paste your deployed neon-proxy.js Worker URL (no trailing slash):
         // e.g. 'https://omnischolar-neon-proxy.yourname.workers.dev'
-        const NEON_PROXY_URL = '';
+        const NEON_PROXY_URL = 'https://omnischolar-neon-proxy.clbrsnc.workers.dev';
         const DIRECT_NEON_AUTH_URL = 'https://ep-noisy-field-bi9mg5p0.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth';
         const DIRECT_NEON_DATA_API_URL = 'https://ep-noisy-field-bi9mg5p0.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1';
         const proxyBase = NEON_PROXY_URL.startsWith('https://') ? NEON_PROXY_URL.replace(/\/+$/, '') : '';
@@ -1784,7 +1877,7 @@
             const btn = document.getElementById('scopus-status-text');
             if (!btn) return;
             btn.textContent = state.scopusKeyConfigured ? 'Scopus Active' : 'Scopus Key';
-            btn.className = state.scopusKeyConfigured ? 'text-amber-400 font-bold' : 'text-slate-400';
+            btn.className = state.scopusKeyConfigured ? 'omni-hdr-scopus-active' : 'omni-hdr-scopus-idle';
         }
         window.updateScopusStatusText = updateScopusStatusText;
 
