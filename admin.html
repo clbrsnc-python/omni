@@ -242,6 +242,58 @@
       ? `${proxyBase}/rest`
       : 'https://ep-noisy-field-bi9mg5p0.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1';
 
+    const OMNI_COOKIE_JAR_KEY = 'omni_neon_auth_jar_v1';
+    let omniMemoryJar = {};
+    function readOmniJar() {
+      try {
+        const raw = localStorage.getItem(OMNI_COOKIE_JAR_KEY);
+        return raw ? JSON.parse(raw) : { ...omniMemoryJar };
+      } catch (_) {
+        return { ...omniMemoryJar };
+      }
+    }
+    function writeOmniJar(jar) {
+      omniMemoryJar = { ...jar };
+      try {
+        if (Object.keys(jar).length === 0) localStorage.removeItem(OMNI_COOKIE_JAR_KEY);
+        else localStorage.setItem(OMNI_COOKIE_JAR_KEY, JSON.stringify(jar));
+      } catch (_) {}
+    }
+    function clearOmniJar() {
+      writeOmniJar({});
+    }
+    if (proxyBase && !window.__omniProxyFetchPatched) {
+      window.__omniProxyFetchPatched = true;
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const reqUrl = typeof input === 'string' ? input : (input instanceof URL ? input.href : (input && input.url) || '');
+        if (!reqUrl.startsWith(NEON_AUTH_URL)) return origFetch(input, init);
+        const jar = readOmniJar();
+        const cookieStr = Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ');
+        const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+        if (cookieStr) headers.set('X-Omni-Cookie', cookieStr);
+        const res = await origFetch(input, { ...(init || {}), headers });
+        if (reqUrl.includes('/sign-out')) {
+          clearOmniJar();
+        } else {
+          const setHeader = res.headers.get('X-Omni-Set-Cookies');
+          if (setHeader) {
+            try {
+              const records = JSON.parse(setHeader);
+              const updated = readOmniJar();
+              for (const rec of records) {
+                if (!rec?.name) continue;
+                if (rec.expired) delete updated[rec.name];
+                else updated[rec.name] = rec.value;
+              }
+              writeOmniJar(updated);
+            } catch (_) {}
+          }
+        }
+        return res;
+      };
+    }
+
     const msg = document.getElementById('message');
     const configured =
       NEON_AUTH_URL.startsWith('https://') &&
@@ -384,6 +436,7 @@
       }
 
       document.getElementById('logout').onclick = async () => {
+        clearOmniJar();
         await client.auth.signOut();
         location.href = './index.html';
       };
