@@ -833,6 +833,43 @@
             document.body.classList.add('auth-locked');
         }
 
+        async function fetchNeonSessionWithRetry(forceFresh = false, maxAttempts = 3) {
+            let lastError = null;
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                try {
+                    const opts = forceFresh ? { fetchOptions: { headers: { 'X-Force-Fetch': 'true' } } } : undefined;
+                    const result = opts
+                        ? await window.omniNeon.auth.getSession(opts)
+                        : await window.omniNeon.auth.getSession();
+                    if (result && result.error) {
+                        lastError = result.error;
+                        if (attempt < maxAttempts) {
+                            await new Promise((r) => setTimeout(r, attempt * 900));
+                            continue;
+                        }
+                        return { session: null, error: result.error };
+                    }
+                    return { session: result?.data || null, error: null };
+                } catch (err) {
+                    lastError = err;
+                    if (attempt < maxAttempts) {
+                        await new Promise((r) => setTimeout(r, attempt * 900));
+                    }
+                }
+            }
+            return { session: null, error: lastError };
+        }
+
+        function stripAuthCallbackParams() {
+            try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('neon_auth_session_verifier')) {
+                    url.searchParams.delete('neon_auth_session_verifier');
+                    window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+                }
+            } catch (_) {}
+        }
+
         async function initializeNeonAuth() {
             const configured =
                 NEON_AUTH_URL.startsWith('https://') &&
@@ -854,35 +891,66 @@
 
             document.getElementById('auth-google-button').addEventListener('click', async () => {
                 const btn = document.getElementById('auth-google-button');
+                const notice = document.getElementById('auth-notice');
+                if (notice) notice.classList.add('hidden');
                 btn.disabled = true;
                 btn.classList.add('opacity-60', 'cursor-wait');
-                try {
-                    await window.omniNeon.auth.signIn.social({
-                        provider: 'google',
-                        callbackURL: location.origin + location.pathname,
-                    });
-                } catch (err) {
-                    btn.disabled = false;
-                    btn.classList.remove('opacity-60', 'cursor-wait');
-                    authMessage(err?.message || 'Google sign-in failed. Check Neon Auth Trusted Domains.', true);
+                const callbackURL = location.origin + location.pathname;
+                let lastErr = null;
+                for (let attempt = 1; attempt <= 2; attempt++) {
+                    try {
+                        const res = await window.omniNeon.auth.signIn.social({
+                            provider: 'google',
+                            callbackURL,
+                        });
+                        if (res?.error) throw res.error;
+                        if (res?.data?.url) {
+                            window.location.assign(res.data.url);
+                        }
+                        return;
+                    } catch (err) {
+                        lastErr = err;
+                        if (attempt < 2) {
+                            await new Promise((r) => setTimeout(r, 800));
+                        }
+                    }
                 }
+                btn.disabled = false;
+                btn.classList.remove('opacity-60', 'cursor-wait');
+                const detail = lastErr?.message ? ` (${lastErr.message})` : '';
+                authMessage(`Could not start Google sign-in${detail}. On mobile, check your connection or switch off Private DNS / strict cookie blocking and try again.`, true);
             });
 
             document.getElementById('auth-state-signout')?.addEventListener('click', async () => {
                 await window.logOmniActivity('logout');
-                await window.omniNeon.auth.signOut();
+                await window.omniNeon.auth.signOut().catch(() => {});
                 await leaveOmniWorkspace();
             });
 
+            const hasVerifier = new URLSearchParams(window.location.search).has('neon_auth_session_verifier');
+
             try {
-                const { data: session } = await window.omniNeon.auth.getSession();
+                const { session, error } = await fetchNeonSessionWithRetry(hasVerifier, 3);
+                if (hasVerifier) stripAuthCallbackParams();
+
                 if (session?.user) {
                     window.omniAccessToken = session?.session?.token || session?.access_token || null;
-                    await enterOmniWorkspace(session.user);
+                    try {
+                        await enterOmniWorkspace(session.user);
+                    } catch (workspaceErr) {
+                        console.error('Workspace entry failed:', workspaceErr);
+                        authMessage('Signed in, but the workspace could not finish loading. Please refresh the page.', true);
+                    }
+                } else if (hasVerifier) {
+                    const detail = error?.message ? ` (${error.message})` : '';
+                    authMessage(`Sign-in could not be completed on this browser${detail}. On mobile Chrome/Safari, please allow third-party cookies for this site and tap Continue with Google again.`, 'soft');
+                } else if (error) {
+                    console.warn('Initial Neon session check did not complete:', error);
+                    const msg = String(error?.message || '');
+                    if (msg) {
+                        authMessage(`Connection to Neon Auth timed out (${msg}). Please tap Continue with Google or check your mobile network / Private DNS.`, 'soft');
+                    }
                 }
-            } catch (err) {
-                console.error('Neon session check failed:', err);
-                authMessage('Could not reach Neon Auth. Please try again in a moment.', true);
             } finally {
                 document.getElementById('auth-loading-screen').classList.add('hidden');
                 document.body.classList.remove('auth-initializing');
