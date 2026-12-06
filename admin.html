@@ -11,7 +11,7 @@
     <header class="flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold">OmniScholar Admin</h1>
-        <p class="text-sm text-slate-500">Restricted usage and account overview (Powered by Neon)</p>
+        <p class="text-sm text-slate-500">Authorized Gmail allowlist, usage, and account overview (Powered by Neon)</p>
       </div>
       <div class="flex items-center gap-2">
         <a href="./index.html" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-slate-50">Back to App</a>
@@ -21,7 +21,11 @@
 
     <div id="message" class="text-sm text-amber-800"></div>
 
-    <section class="grid md:grid-cols-3 gap-3">
+    <section class="grid md:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl p-4 border">
+        <div class="text-xs text-slate-500">Authorized Gmails</div>
+        <div id="allowed-count" class="text-2xl font-bold">—</div>
+      </div>
       <div class="bg-white rounded-xl p-4 border">
         <div class="text-xs text-slate-500">Registered users</div>
         <div id="users" class="text-2xl font-bold">—</div>
@@ -33,6 +37,45 @@
       <div class="bg-white rounded-xl p-4 border">
         <div class="text-xs text-slate-500">Searches logged</div>
         <div id="searches" class="text-2xl font-bold">—</div>
+      </div>
+    </section>
+
+    <!-- Authorized Gmail Allowlist Manager -->
+    <section class="bg-white border rounded-xl p-4 space-y-4">
+      <div>
+        <h2 class="font-semibold">Authorized Gmail Allowlist</h2>
+        <p class="text-xs text-slate-500">Only Gmail addresses listed here (plus administrators) are permitted to enter OmniScholar.</p>
+      </div>
+      <form id="add-email-form" class="flex flex-wrap gap-2">
+        <input
+          id="new-emails-input"
+          type="text"
+          required
+          placeholder="Add one or more Gmail addresses (comma-separated, e.g. scholar1@gmail.com, scholar2@gmail.com)"
+          class="flex-1 min-w-[260px] border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-600"
+        />
+        <input
+          id="new-email-note"
+          type="text"
+          placeholder="Optional note (e.g. Faculty / PhD Batch)"
+          class="w-56 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-600"
+        />
+        <button type="submit" class="px-4 py-2 bg-teal-700 hover:bg-teal-600 text-white rounded-lg text-sm font-semibold">
+          Add Gmail(s)
+        </button>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left border-b">
+              <th class="p-2">Authorized Email</th>
+              <th class="p-2">Note</th>
+              <th class="p-2">Added</th>
+              <th class="p-2 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="allowed-list"></tbody>
+        </table>
       </div>
     </section>
 
@@ -74,9 +117,10 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@neondatabase/neon-js/+esm';
 
-    // CONFIGURATION: replace with your Neon Auth URL and Neon Data API URL from Neon Console.
+    // CONFIGURATION: your Neon Auth URL and Neon Data API URL.
     const NEON_AUTH_URL = 'https://ep-noisy-field-bi9mg5p0.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth';
     const NEON_DATA_API_URL = 'https://ep-noisy-field-bi9mg5p0.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1';
+
     const msg = document.getElementById('message');
     const configured =
       NEON_AUTH_URL.startsWith('https://') &&
@@ -96,6 +140,47 @@
         dataApi: { url: NEON_DATA_API_URL },
       });
 
+      async function loadAllowedEmails() {
+        const { data: rows, error } = await client
+          .from('allowed_emails')
+          .select('email,note,added_at')
+          .order('added_at', { ascending: false });
+
+        if (error) {
+          msg.textContent = 'Could not load allowed_emails table. Run the updated schema.sql in Neon SQL Editor.';
+          return;
+        }
+        document.getElementById('allowed-count').textContent = rows.length;
+        const tbody = document.getElementById('allowed-list');
+        tbody.innerHTML = rows.length
+          ? rows
+              .map(
+                (r) => `<tr class="border-b">
+                  <td class="p-2 font-mono text-xs">${esc(r.email)}</td>
+                  <td class="p-2 text-slate-600">${esc(r.note || '')}</td>
+                  <td class="p-2 whitespace-nowrap text-slate-500">${new Date(r.added_at).toLocaleDateString()}</td>
+                  <td class="p-2 text-right">
+                    <button data-remove-email="${esc(r.email)}" class="text-xs text-red-600 hover:underline font-semibold">Remove</button>
+                  </td>
+                </tr>`,
+              )
+              .join('')
+          : '<tr><td colspan="4" class="p-3 text-xs text-slate-500">No Gmail addresses authorized yet. Add emails above.</td></tr>';
+
+        tbody.querySelectorAll('[data-remove-email]').forEach((btn) => {
+          btn.onclick = async () => {
+            const email = btn.getAttribute('data-remove-email');
+            const { error: delErr } = await client.from('allowed_emails').delete().eq('email', email);
+            if (delErr) {
+              msg.textContent = 'Could not remove email: ' + delErr.message;
+            } else {
+              msg.textContent = `Removed ${email}.`;
+              await loadAllowedEmails();
+            }
+          };
+        });
+      }
+
       async function init() {
         const { data: session } = await client.auth.getSession();
         const user = session?.user;
@@ -114,6 +199,32 @@
           msg.textContent = 'Access denied. This account is not an administrator.';
           return;
         }
+
+        document.getElementById('add-email-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const raw = document.getElementById('new-emails-input').value;
+          const note = document.getElementById('new-email-note').value.trim();
+          const emails = raw
+            .split(/[\s,;]+/)
+            .map((x) => x.trim().toLowerCase())
+            .filter((x) => x.includes('@'));
+          if (!emails.length) {
+            msg.textContent = 'Enter at least one valid Gmail address.';
+            return;
+          }
+          const payload = emails.map((email) => ({ email, note }));
+          const { error: insErr } = await client.from('allowed_emails').upsert(payload, { onConflict: 'email' });
+          if (insErr) {
+            msg.textContent = 'Could not add email(s): ' + insErr.message;
+          } else {
+            document.getElementById('new-emails-input').value = '';
+            document.getElementById('new-email-note').value = '';
+            msg.textContent = `Authorized ${emails.length} Gmail address(es).`;
+            await loadAllowedEmails();
+          }
+        };
+
+        await loadAllowedEmails();
 
         const [{ data: profiles, error: e1 }, { data: logs, error: e2 }] = await Promise.all([
           client.from('profiles').select('id,email,full_name,created_at,is_admin').order('created_at', { ascending: false }),
