@@ -1,0 +1,6 @@
+name = "omnischolar-scopus-worker"
+main = "scopus-search.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://clbrsnc-python.github.io"
