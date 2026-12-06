@@ -1,43 +1,157 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="min-h-full">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OmniScholar Admin (Neon)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='35%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23173059'/%3E%3Cstop offset='100%25' stop-color='%23081326'/%3E%3C/radialGradient%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fff1b8'/%3E%3Cstop offset='50%25' stop-color='%23e5b33a'/%3E%3Cstop offset='100%25' stop-color='%23a87212'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23bg)'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='11' transform='rotate(-24 32 32)' fill='none' stroke='url(%23g)' stroke-width='2.4'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='11' transform='rotate(24 32 32)' fill='none' stroke='url(%23g)' stroke-width='2' opacity='0.8'/%3E%3Cpath d='M20 35 L20 43 Q32 50 44 43 L44 35 L32 41 Z' fill='url(%23g)'/%3E%3Cpath d='M32 18 L52 28 L32 38 L12 28 Z' fill='url(%23g)' stroke='%23fff4c4' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M32 28 L46 34 L46 46' fill='none' stroke='%23ffdf85' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='47' r='2.2' fill='%23ffe799'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; overflow-x: clip; }
+    .omni-admin-header {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: radial-gradient(ellipse 85% 180% at 20% 0%, #173059 0%, #0d1e3b 52%, #071124 100%);
+      border-bottom: 1px solid rgba(232, 190, 96, 0.36);
+      box-shadow: 0 10px 26px -12px rgba(4, 11, 24, 0.65);
+      color: #f8fafc;
+    }
+    .omni-header-wordmark {
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 0.96;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.38);
+    }
+    .omni-header-wordmark .omni-part { color: #ffffff; }
+    .omni-header-wordmark .scholar-part {
+      background-image: linear-gradient(180deg, #fff3c4 0%, #ebc04e 52%, #c98f1c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .omni-admin-badge {
+      background: rgba(232, 190, 96, 0.16);
+      color: #ffe494;
+      border: 1px solid rgba(232, 190, 96, 0.44);
+    }
+    .omni-btn-gold {
+      background: linear-gradient(180deg, #fff1be 0%, #ebc04e 55%, #cf9522 100%);
+      color: #161007;
+      border: 1px solid #ffe494;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .omni-btn-gold:hover { filter: brightness(1.06); }
+    .omni-btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(232, 190, 96, 0.38);
+    }
+    .omni-btn-ghost:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(252, 165, 165, 0.55);
+      color: #fecaca;
+    }
+  </style>
 </head>
-<body class="bg-sky-50 text-slate-900 min-h-screen p-5">
-  <main class="max-w-6xl mx-auto space-y-5">
-    <header class="flex justify-between items-center">
-      <div>
-        <h1 class="text-2xl font-bold">OmniScholar Admin</h1>
-        <p class="text-sm text-slate-500">Authorized Gmail allowlist, usage, and account overview (Powered by Neon)</p>
+<body class="bg-sky-50 text-slate-900 min-h-screen">
+  <header class="omni-admin-header backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-14 sm:min-h-16 py-2 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <!-- Burnished Gold Orbital Graduation Cap Emblem (matching Login & Search Pages) -->
+        <div class="w-12 h-8 sm:w-16 sm:h-11 shrink-0 flex items-center justify-center" aria-label="OmniScholar scholarly emblem">
+          <svg viewBox="0 0 320 192" class="w-full h-full block" role="img" aria-label="Golden graduation cap encircled by golden academic orbits">
+            <defs>
+              <linearGradient id="admGoldCapTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff1b8" />
+                <stop offset="45%" stop-color="#dfa937" />
+                <stop offset="100%" stop-color="#9c6b12" />
+              </linearGradient>
+              <linearGradient id="admGoldCapBase" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#e6b647" />
+                <stop offset="100%" stop-color="#8c5b0b" />
+              </linearGradient>
+              <linearGradient id="admOrbitGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f8e096" />
+                <stop offset="50%" stop-color="#c99326" />
+                <stop offset="100%" stop-color="#f2d27a" />
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="url(#admOrbitGold)" stroke-linecap="round">
+              <ellipse cx="160" cy="95" rx="108" ry="44" transform="rotate(-24 160 95)" stroke-width="3.2" />
+              <ellipse cx="160" cy="95" rx="108" ry="44" transform="rotate(24 160 95)" stroke-width="2.8" opacity="0.92" />
+              <ellipse cx="160" cy="95" rx="68" ry="74" transform="rotate(-8 160 95)" stroke-width="2.4" opacity="0.82" />
+            </g>
+            <circle cx="114" cy="48" r="5" fill="#f7de8c" stroke="#c89226" stroke-width="1.2" />
+            <circle cx="222" cy="126" r="5" fill="#f7de8c" stroke="#c89226" stroke-width="1.2" />
+            <circle cx="100" cy="112" r="4.2" fill="#f7de8c" stroke="#c89226" stroke-width="1.2" />
+            <g>
+              <path d="M116 104 L116 126 Q160 148 204 126 L204 104 L160 123 Z" fill="url(#admGoldCapBase)" stroke="#fff0b5" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M160 58 L226 88 L160 119 L94 88 Z" fill="url(#admGoldCapTop)" stroke="#fff4c4" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M160 88 L206 105 L206 135" fill="none" stroke="#f5d57a" stroke-width="3" stroke-linecap="round" />
+              <path d="M201 135 Q206 144 211 135 L209 151 L203 151 Z" fill="url(#admGoldCapTop)" stroke="#8c5b0b" stroke-width="1" />
+              <circle cx="160" cy="88" r="4" fill="#fff3be" stroke="#9e6c12" stroke-width="1" />
+            </g>
+            <g stroke="#c69536" stroke-width="1.6">
+              <circle cx="160" cy="22" r="14" fill="#fffdf8" />
+              <circle cx="238" cy="54" r="14" fill="#fffdf8" />
+              <circle cx="242" cy="134" r="14" fill="#fffdf8" />
+              <circle cx="160" cy="168" r="14" fill="#fffdf8" />
+              <circle cx="78" cy="134" r="14" fill="#fffdf8" />
+              <circle cx="82" cy="54" r="14" fill="#fffdf8" />
+            </g>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="omni-header-wordmark text-2xl sm:text-[28px] whitespace-nowrap">
+              <span class="omni-part">Omni</span><span class="scholar-part">Scholar</span>
+            </h1>
+            <span class="omni-admin-badge text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full whitespace-nowrap">
+              <i class="fa-solid fa-shield-halved mr-1"></i>Admin
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5 truncate">Authorized Gmail allowlist, usage, and account overview</p>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="./index.html" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-slate-50">Back to App</a>
-        <button id="logout" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-red-50">Sign out</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="./index.html" class="omni-btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left text-[11px]"></i>
+          <span>Back to App</span>
+        </a>
+        <button id="logout" class="omni-btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+          <span>Sign out</span>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
 
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
     <div id="message" class="text-sm text-amber-800"></div>
 
-    <section class="grid md:grid-cols-4 gap-3">
-      <div class="bg-white rounded-xl p-4 border">
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500">Authorized Gmails</div>
-        <div id="allowed-count" class="text-2xl font-bold">—</div>
+        <div id="allowed-count" class="text-2xl font-bold tabular-nums">—</div>
       </div>
-      <div class="bg-white rounded-xl p-4 border">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500">Registered users</div>
-        <div id="users" class="text-2xl font-bold">—</div>
+        <div id="users" class="text-2xl font-bold tabular-nums">—</div>
       </div>
-      <div class="bg-white rounded-xl p-4 border">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500">Activities logged</div>
-        <div id="events" class="text-2xl font-bold">—</div>
+        <div id="events" class="text-2xl font-bold tabular-nums">—</div>
       </div>
-      <div class="bg-white rounded-xl p-4 border">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500">Searches logged</div>
-        <div id="searches" class="text-2xl font-bold">—</div>
+        <div id="searches" class="text-2xl font-bold tabular-nums">—</div>
       </div>
     </section>
 
@@ -118,9 +232,15 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@neondatabase/neon-js/+esm';
 
-    // CONFIGURATION: your Neon Auth URL and Neon Data API URL.
-    const NEON_AUTH_URL = 'https://ep-noisy-field-bi9mg5p0.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth';
-    const NEON_DATA_API_URL = 'https://ep-noisy-field-bi9mg5p0.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1';
+    // CONFIGURATION: Optional Cloudflare Worker proxy URL (paste your deployed neon-proxy.js Worker URL here if using mobile proxy).
+    const NEON_PROXY_URL = 'https://omnischolar-neon-proxy.clbrsnc.workers.dev';
+    const proxyBase = NEON_PROXY_URL.startsWith('https://') ? NEON_PROXY_URL.replace(/\/+$/, '') : '';
+    const NEON_AUTH_URL = proxyBase
+      ? `${proxyBase}/auth`
+      : 'https://ep-noisy-field-bi9mg5p0.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth';
+    const NEON_DATA_API_URL = proxyBase
+      ? `${proxyBase}/rest`
+      : 'https://ep-noisy-field-bi9mg5p0.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1';
 
     const msg = document.getElementById('message');
     const configured =
