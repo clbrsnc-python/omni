@@ -121,13 +121,13 @@
             mask-image: radial-gradient(ellipse 72% 58% at 50% 30%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 76%);
             -webkit-mask-image: radial-gradient(ellipse 72% 58% at 50% 30%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 76%);
         }
-        #auth-screen .omni-brand-mark { width: min(100%, 270px); height: 158px; display: flex; align-items: center; justify-content: center; }
-        #auth-screen .omni-brand-mark svg { width: 100%; height: 100%; overflow: visible; }
+        #auth-screen .omni-brand-mark { width: min(100%, 220px); height: clamp(98px, 16vh, 134px); display: flex; align-items: center; justify-content: center; }
+        #auth-screen .omni-brand-mark svg { width: 100%; height: 100%; display: block; }
         #auth-screen .omni-brand-name {
             margin: 0;
             font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
-            font-size: clamp(2.85rem, 7vw, 4.75rem) !important;
-            line-height: 0.98;
+            font-size: clamp(2.45rem, 6vh, 3.85rem) !important;
+            line-height: 0.96;
             font-weight: 700 !important;
             letter-spacing: -0.015em !important;
             text-wrap: balance;
@@ -148,35 +148,35 @@
         #auth-screen .omni-brand-lead {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             color: #ffffff !important;
-            font-size: clamp(1rem, 2.2vw, 1.3rem);
+            font-size: clamp(0.92rem, 1.8vw, 1.12rem);
             font-weight: 600;
-            line-height: 1.45;
+            line-height: 1.35;
             text-wrap: balance;
             text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
         }
         #auth-screen .omni-pillar-card {
             background: rgba(255, 253, 248, 0.96);
             border: 1px solid rgba(232, 190, 96, 0.55);
-            box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 12px 24px -14px rgba(0, 0, 0, 0.55);
         }
         #auth-screen #auth-google-button {
-            min-height: 58px;
+            min-height: 48px;
             background: linear-gradient(180deg, #ffffff 0%, #fffdf7 100%) !important;
             border: 2px solid #e6ba4c !important;
-            box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.52), 0 0 24px rgba(230, 186, 76, 0.22);
+            box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.52), 0 0 22px rgba(230, 186, 76, 0.22);
             color: #18120b !important;
             transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, border-color 180ms ease;
         }
         #auth-screen #auth-google-button:hover {
             transform: translateY(-1px);
             border-color: #ffe28a !important;
-            box-shadow: 0 20px 42px -10px rgba(0, 0, 0, 0.6), 0 0 30px rgba(242, 204, 102, 0.34);
+            box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.6), 0 0 28px rgba(242, 204, 102, 0.34);
         }
         #auth-screen #auth-google-button:active { transform: translateY(0); }
         #auth-screen .omni-repo-tile {
             background: rgba(255, 253, 249, 0.95);
             border: 1px solid rgba(232, 190, 96, 0.42);
-            box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.5);
             transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
         }
         #auth-screen .omni-repo-tile:hover {
@@ -188,27 +188,27 @@
             #auth-screen #auth-google-button, #auth-screen .omni-repo-tile { transition: none; }
         }
         @media (max-width: 640px) {
-            #auth-screen .omni-brand-mark { height: 132px; width: min(100%, 224px); }
+            #auth-screen .omni-brand-mark { height: 110px; width: min(100%, 195px); }
         }
     </style>
     <meta name="google-site-verification" content="saLjcU2g9RJWMfI5BpgBeiT6dmypuT-lbnN3TY74nh4" />
 </head>
-<body class="h-full flex flex-col font-sans bg-sky-50 text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-900 auth-locked auth-initializing">
+<body class="min-h-full flex flex-col font-sans bg-sky-50 text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-900 auth-locked auth-initializing">
     <!-- Brief neutral screen while Neon restores/checks the saved session. -->
-    <section id="auth-loading-screen" class="min-h-screen w-full flex items-center justify-center p-4">
+    <section id="auth-loading-screen" class="min-h-[100dvh] w-full flex items-center justify-center p-4">
         <div class="text-center text-amber-100">
             <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-amber-200/30 border-t-amber-300"></div>
             <p class="mt-3 text-sm font-medium">Checking your secure Neon session…</p>
         </div>
     </section>
 
-    <!-- Authentication Gate (Archival Alabaster & Burnished Gold Editorial) -->
-    <section id="auth-screen" class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-8 sm:py-12">
+    <!-- Authentication Gate (Deep Midnight Navy & Burnished Gold Editorial) -->
+    <section id="auth-screen" class="min-h-[100dvh] w-full flex flex-col px-4 py-3 sm:py-4">
         <!-- Subtle dotted world-atlas atmosphere -->
         <div class="omni-auth-backdrop-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
         <!-- Delicate silk-gold corner light arcs -->
-        <svg class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-44 opacity-45" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-32 opacity-40" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
             <defs>
                 <linearGradient id="silkGoldLeft" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stop-color="#c9a152" stop-opacity="0.45"/>
@@ -223,10 +223,10 @@
             <path d="M1440,120 C1230,170 1100,208 860,220 L1440,220 Z" fill="url(#silkGoldRight)"/>
         </svg>
 
-        <div class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center">
+        <div class="relative z-10 w-full max-w-5xl mx-auto my-auto flex flex-col items-center text-center">
             <!-- Burnished Gold Orbital Graduation Cap Emblem with 6 Discipline Medallions -->
-            <div class="omni-brand-mark mx-auto mb-1" aria-label="OmniScholar scholarly emblem">
-                <svg viewBox="0 0 320 190" role="img" aria-label="Golden graduation cap encircled by golden academic orbits">
+            <div class="omni-brand-mark mx-auto mb-0.5" aria-label="OmniScholar scholarly emblem">
+                <svg viewBox="0 0 320 192" role="img" aria-label="Golden graduation cap encircled by golden academic orbits">
                     <defs>
                         <linearGradient id="goldCapTop" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#fff1b8"/>
@@ -303,60 +303,60 @@
             <h1 class="omni-brand-name"><span class="omni-part">Omni</span><span class="scholar-part">Scholar</span></h1>
 
             <!-- Curved Golden Accent Swoop -->
-            <svg class="w-56 sm:w-64 h-3 mt-1 mb-2.5" viewBox="0 0 260 14" aria-hidden="true">
+            <svg class="w-48 sm:w-56 h-2.5 mt-0.5 mb-1.5" viewBox="0 0 260 14" aria-hidden="true">
                 <path d="M12,11 Q130,-2 248,11" fill="none" stroke="url(#orbitGold)" stroke-width="2.4" stroke-linecap="round"/>
             </svg>
 
             <!-- Sub-heading with flanking hairline rules -->
-            <div class="flex items-center justify-center gap-3 w-full max-w-xl mb-3 px-2">
+            <div class="flex items-center justify-center gap-3 w-full max-w-xl mb-1.5 px-2">
                 <span class="hidden sm:block h-px flex-1 bg-gradient-to-r from-transparent to-amber-300/60"></span>
-                <p class="omni-brand-kicker text-xs sm:text-sm font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] leading-snug text-center">Academic Search &amp; Citation Engine</p>
+                <p class="omni-brand-kicker text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em] leading-snug text-center">Academic Search &amp; Citation Engine</p>
                 <span class="hidden sm:block h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60"></span>
             </div>
 
             <!-- Lead Statement -->
-            <p class="omni-brand-lead max-w-2xl mb-7 px-2">A web-based, 100% legal Open Access academic search and citation engine</p>
+            <p class="omni-brand-lead max-w-3xl mb-3.5 px-2">A web-based, 100% legal Open Access academic search and citation engine</p>
 
             <!-- 3 Core Scholarly Pillars -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl mb-7">
-                <div class="omni-pillar-card rounded-2xl px-4 py-3 flex items-center gap-3 text-left">
-                    <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
-                        <i class="fa-solid fa-lock-open text-base"></i>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full max-w-3xl mb-4">
+                <div class="omni-pillar-card rounded-xl px-3.5 py-2 flex items-center gap-2.5 text-left">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
+                        <i class="fa-solid fa-lock-open text-sm"></i>
                     </span>
                     <div class="min-w-0">
-                        <div class="text-sm font-bold text-stone-900 leading-tight">Open Access</div>
-                        <div class="text-xs text-stone-700 truncate">100% legal full-text works</div>
+                        <div class="text-[13px] font-bold text-stone-900 leading-tight">Open Access</div>
+                        <div class="text-[11px] text-stone-700 truncate">100% legal full-text works</div>
                     </div>
                 </div>
-                <div class="omni-pillar-card rounded-2xl px-4 py-3 flex items-center gap-3 text-left">
-                    <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
-                        <i class="fa-solid fa-layer-group text-base"></i>
+                <div class="omni-pillar-card rounded-xl px-3.5 py-2 flex items-center gap-2.5 text-left">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
+                        <i class="fa-solid fa-layer-group text-sm"></i>
                     </span>
                     <div class="min-w-0">
-                        <div class="text-sm font-bold text-stone-900 leading-tight">9 Global Repositories</div>
-                        <div class="text-xs text-stone-700 truncate">Synchronized parallel search</div>
+                        <div class="text-[13px] font-bold text-stone-900 leading-tight">9 Global Repositories</div>
+                        <div class="text-[11px] text-stone-700 truncate">Synchronized parallel search</div>
                     </div>
                 </div>
-                <div class="omni-pillar-card rounded-2xl px-4 py-3 flex items-center gap-3 text-left">
-                    <span class="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
-                        <i class="fa-solid fa-quote-left text-base"></i>
+                <div class="omni-pillar-card rounded-xl px-3.5 py-2 flex items-center gap-2.5 text-left">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100/90 border border-amber-300/80 flex items-center justify-center text-amber-800 shrink-0">
+                        <i class="fa-solid fa-quote-left text-sm"></i>
                     </span>
                     <div class="min-w-0">
-                        <div class="text-sm font-bold text-stone-900 leading-tight">Cite &amp; Export</div>
-                        <div class="text-xs text-stone-700 truncate">APA, MLA, Chicago, IEEE &amp; BibTeX</div>
+                        <div class="text-[13px] font-bold text-stone-900 leading-tight">Cite &amp; Export</div>
+                        <div class="text-[11px] text-stone-700 truncate">6 citation styles &amp; BibTeX</div>
                     </div>
                 </div>
             </div>
 
             <!-- Notices & Focal Google Sign-In CTA -->
-            <div class="w-full max-w-md space-y-3 mb-9">
-                <div id="auth-notice" class="hidden rounded-xl p-3.5 text-xs leading-relaxed text-left" role="status" aria-live="polite"></div>
+            <div class="w-full max-w-md space-y-2 mb-4">
+                <div id="auth-notice" class="hidden rounded-xl p-3 text-xs leading-relaxed text-left" role="status" aria-live="polite"></div>
                 <div id="auth-config-warning" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
                     Neon is not configured yet. Replace <code>NEON_AUTH_URL</code> and <code>NEON_DATA_API_URL</code> in this file (see <code>SETUP_NEON.md</code>).
                 </div>
-                <div id="auth-login-panel" class="space-y-2.5">
-                    <button id="auth-google-button" type="button" class="w-full flex items-center justify-center gap-3 rounded-2xl px-6 py-3.5 text-lg font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
-                        <svg viewBox="0 0 48 48" class="h-6 w-6 shrink-0" aria-hidden="true">
+                <div id="auth-login-panel" class="space-y-1.5">
+                    <button id="auth-google-button" type="button" class="w-full flex items-center justify-center gap-3 rounded-2xl px-5 py-2.5 text-base sm:text-lg font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
+                        <svg viewBox="0 0 48 48" class="h-5 w-5 sm:h-6 sm:w-6 shrink-0" aria-hidden="true">
                             <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.28 5.65c4.25-3.92 7.5-9.7 7.5-17.3z"/>
                             <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.28-5.65c-2.02 1.35-4.6 2.15-8.62 2.15-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
                             <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/>
@@ -364,59 +364,59 @@
                         </svg>
                         <span class="whitespace-nowrap">Continue with <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>
                     </button>
-                    <p class="text-xs text-amber-100/85 font-medium">Authorized researcher access <span aria-hidden="true">·</span> Powered by Neon</p>
+                    <p class="text-[11px] text-amber-100/85 font-medium">Authorized researcher access <span aria-hidden="true">·</span> Powered by Neon</p>
                 </div>
             </div>
 
             <!-- Authentic 9 Synchronized Global Scholarly Repositories Strip -->
             <div class="w-full max-w-5xl">
-                <div class="flex items-center justify-center gap-3 mb-4 px-2">
+                <div class="flex items-center justify-center gap-3 mb-2.5 px-2">
                     <span class="hidden sm:block h-px flex-1 bg-gradient-to-r from-transparent to-amber-300/60"></span>
-                    <span class="omni-brand-kicker text-xs sm:text-sm font-bold uppercase tracking-[0.1em] sm:tracking-[0.2em] leading-snug text-center">Search Across 9 Global Scholarly Repositories</span>
+                    <span class="omni-brand-kicker text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.2em] leading-snug text-center">Search Across 9 Global Scholarly Repositories</span>
                     <span class="hidden sm:block h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60"></span>
                 </div>
                 <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-globe text-sm text-amber-800" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">OpenAlex</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">250M+ Works</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-cubes text-sm text-amber-700" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">CORE</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Repositories</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-atom text-sm text-red-800" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">arXiv</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Preprints</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-book text-sm text-orange-700" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">DOAJ</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">OA Journals</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-book-open text-sm text-amber-800" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">DOAB</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">OA Books</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-dna text-sm text-rose-700" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Europe PMC</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Biomedical</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-unlock text-sm text-emerald-800" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Unpaywall</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">PDF Resolver</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-brain text-sm text-sky-800" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Semantic</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Scholar Graph</span>
                     </div>
-                    <div class="omni-repo-tile rounded-xl px-2 py-2.5 flex flex-col items-center justify-center gap-1">
+                    <div class="omni-repo-tile rounded-xl px-1.5 py-2 flex flex-col items-center justify-center gap-0.5">
                         <i class="fa-solid fa-key text-sm text-amber-700" aria-hidden="true"></i>
                         <span class="text-[11px] font-bold text-stone-900 leading-tight whitespace-nowrap">Scopus OA</span>
                         <span class="text-[9.5px] text-stone-600 leading-tight whitespace-nowrap">Elsevier OA</span>
@@ -425,7 +425,7 @@
             </div>
 
             <!-- Curatorial Author Credit -->
-            <div class="mt-8 pt-4 border-t border-amber-200/25 w-full max-w-md text-xs text-amber-50/90">
+            <div class="mt-3.5 pt-2.5 border-t border-amber-200/25 w-full max-w-md text-xs text-amber-50/95">
                 Conceptualized and developed by <strong class="font-semibold text-[#ffe494]">Dr. Joydip Chandra</strong>
             </div>
         </div>
