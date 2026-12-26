@@ -28,7 +28,14 @@ create index if not exists activity_logs_user_created_idx
 create index if not exists activity_logs_created_idx
   on public.activity_logs(created_at desc);
 
--- 3. Private encrypted Scopus API keys (accessed ONLY by the Cloudflare Worker using DB owner connection)
+-- 3. Authorized Gmail allowlist (managed by admins in admin.html, checked on sign-in in index.html)
+create table if not exists public.allowed_emails (
+  email text primary key,
+  note text not null default '',
+  added_at timestamptz not null default now()
+);
+
+-- 4. Private encrypted Scopus API keys (accessed ONLY by the Cloudflare Worker using DB owner connection)
 create table if not exists public.user_scopus_keys (
   user_id text primary key,
   ciphertext text not null,
@@ -36,9 +43,10 @@ create table if not exists public.user_scopus_keys (
   updated_at timestamptz not null default now()
 );
 
--- 4. Enable Row-Level Security (RLS) on all tables
+-- 5. Enable Row-Level Security (RLS) on all tables
 alter table public.profiles enable row level security;
 alter table public.activity_logs enable row level security;
+alter table public.allowed_emails enable row level security;
 alter table public.user_scopus_keys enable row level security;
 
 -- Helper: check if the current Neon Auth user is an administrator
@@ -111,12 +119,24 @@ create policy "Admins read activity logs"
   on public.activity_logs for select to authenticated
   using (public.is_omnischolar_admin());
 
+drop policy if exists "Authenticated users read allowed emails" on public.allowed_emails;
+create policy "Authenticated users read allowed emails"
+  on public.allowed_emails for select to authenticated
+  using (true);
+
+drop policy if exists "Admins manage allowed emails" on public.allowed_emails;
+create policy "Admins manage allowed emails"
+  on public.allowed_emails for all to authenticated
+  using (public.is_omnischolar_admin())
+  with check (public.is_omnischolar_admin());
+
 -- No policies on user_scopus_keys for authenticated/anonymous: only server-side Worker can read/write.
 
 -- 6. Explicit grants for Neon Data API roles
 grant usage on schema public to authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant insert, select on public.activity_logs to authenticated;
+grant select, insert, update, delete on public.allowed_emails to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 revoke all on public.user_scopus_keys from public, authenticated, anonymous;
 

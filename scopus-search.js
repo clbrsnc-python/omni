@@ -256,12 +256,15 @@ export default {
           authors: item['dc:creator'] || 'Scopus Author',
           year: item['prism:coverDate'] ? String(item['prism:coverDate']).slice(0, 4) : 'N/A',
           journal: item['prism:publicationName'] || 'Scopus Indexed Journal',
+          volume: item['prism:volume'] || '',
+          issue: item['prism:issueIdentifier'] || '',
+          pages: item['prism:pageRange'] || '',
           doi: item['prism:doi'] || '',
           language: item.language || 'Language not specified',
           pdfUrl: item['prism:doi']
             ? `https://doi.org/${item['prism:doi']}`
             : (item.link || []).find((l) => l['@ref'] === 'scopus')?.['@href'] || null,
-          abstract: 'Indexed in Elsevier Scopus Open Access database.',
+          abstract: item['dc:description'] || 'Indexed in Elsevier Scopus Open Access database.',
           keywords: item.authkeywords
             ? String(item.authkeywords)
                 .split(/;|,/)
@@ -270,6 +273,7 @@ export default {
             : [],
           source: 'Scopus OA',
           type: 'article',
+          documentType: item.subtypeDescription || 'Article',
           peerReviewed: true,
         }));
         return jsonResp({ items }, 200, headers);

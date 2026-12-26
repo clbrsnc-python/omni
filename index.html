@@ -1276,13 +1276,51 @@
             if (t.includes('article') || t.includes('journal') || t.includes('review')) return 'article';
             return fallback;
         }
+        const languageDisplayNames = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'language' }) : null;
         function normalizeLanguage(value) {
             if (Array.isArray(value)) value = value.map(v => typeof v === 'string' ? v : (v?.name || v?.code)).filter(Boolean)[0];
             if (value && typeof value === 'object') value = value.name || value.code;
             if (!value) return 'Language not specified';
-            const map = { en:'English', eng:'English', english:'English', hi:'Hindi', hin:'Hindi', bn:'Bengali', ben:'Bengali', fr:'French', fra:'French', de:'German', deu:'German', es:'Spanish', spa:'Spanish', pt:'Portuguese', por:'Portuguese', it:'Italian', ita:'Italian', zh:'Chinese', zho:'Chinese', ja:'Japanese', jpn:'Japanese', ru:'Russian', rus:'Russian' };
-            const key = String(value).trim().toLowerCase();
-            return map[key] || String(value).trim();
+            const raw = String(value).trim();
+            if (!raw || /^(und|unknown|zxx|mul|none|n\/a|language not specified)$/i.test(raw)) return 'Language not specified';
+            const isoMap = {
+                en: 'English', eng: 'English', hi: 'Hindi', hin: 'Hindi', bn: 'Bengali', ben: 'Bengali',
+                fr: 'French', fra: 'French', fre: 'French', de: 'German', deu: 'German', ger: 'German',
+                es: 'Spanish', spa: 'Spanish', pt: 'Portuguese', por: 'Portuguese', it: 'Italian', ita: 'Italian',
+                zh: 'Chinese', zho: 'Chinese', chi: 'Chinese', ja: 'Japanese', jpn: 'Japanese', ru: 'Russian', rus: 'Russian',
+                ar: 'Arabic', ara: 'Arabic', ko: 'Korean', kor: 'Korean', nl: 'Dutch', nld: 'Dutch', dut: 'Dutch',
+                tr: 'Turkish', tur: 'Turkish', pl: 'Polish', pol: 'Polish', uk: 'Ukrainian', ukr: 'Ukrainian',
+                sv: 'Swedish', swe: 'Swedish', da: 'Danish', dan: 'Danish', fi: 'Finnish', fin: 'Finnish',
+                no: 'Norwegian', nor: 'Norwegian', nb: 'Norwegian Bokmål', nn: 'Norwegian Nynorsk',
+                el: 'Greek', ell: 'Greek', gre: 'Greek', he: 'Hebrew', heb: 'Hebrew',
+                id: 'Indonesian', ind: 'Indonesian', ms: 'Malay', msa: 'Malay', may: 'Malay',
+                th: 'Thai', tha: 'Thai', vi: 'Vietnamese', vie: 'Vietnamese',
+                fa: 'Persian', fas: 'Persian', per: 'Persian', ur: 'Urdu', urd: 'Urdu',
+                ta: 'Tamil', tam: 'Tamil', te: 'Telugu', tel: 'Telugu', mr: 'Marathi', mar: 'Marathi',
+                gu: 'Gujarati', guj: 'Gujarati', pa: 'Punjabi', pan: 'Punjabi', ml: 'Malayalam', mal: 'Malayalam',
+                kn: 'Kannada', kan: 'Kannada', or: 'Odia', ori: 'Odia', as: 'Assamese', asm: 'Assamese',
+                cs: 'Czech', ces: 'Czech', cze: 'Czech', sk: 'Slovak', slk: 'Slovak', slo: 'Slovak',
+                ro: 'Romanian', ron: 'Romanian', rum: 'Romanian', hu: 'Hungarian', hun: 'Hungarian',
+                bg: 'Bulgarian', bul: 'Bulgarian', hr: 'Croatian', hrv: 'Croatian', sr: 'Serbian', srp: 'Serbian',
+                sl: 'Slovenian', slv: 'Slovenian', lt: 'Lithuanian', lit: 'Lithuanian', lv: 'Latvian', lav: 'Latvian',
+                et: 'Estonian', est: 'Estonian', ca: 'Catalan', cat: 'Catalan', eu: 'Basque', eus: 'Basque', baq: 'Basque',
+                gl: 'Galician', glg: 'Galician', af: 'Afrikaans', afr: 'Afrikaans', sw: 'Swahili', swa: 'Swahili',
+                la: 'Latin', lat: 'Latin', ne: 'Nepali', nep: 'Nepali', si: 'Sinhala', sin: 'Sinhala'
+            };
+            const key = raw.toLowerCase();
+            if (isoMap[key]) return isoMap[key];
+            if (languageDisplayNames && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(raw)) {
+                try {
+                    const resolved = languageDisplayNames.of(raw);
+                    if (resolved && resolved.toLowerCase() !== key) {
+                        return resolved.charAt(0).toUpperCase() + resolved.slice(1);
+                    }
+                } catch {}
+            }
+            return raw.length <= 3 ? raw.toUpperCase() : raw.charAt(0).toUpperCase() + raw.slice(1);
+        }
+        function stripHtmlTags(str) {
+            return String(str || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
         }
         function normalizeTitle(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
         function normalizeAuthors(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -1339,7 +1377,16 @@
                 if (!existing.doi && item.doi) existing.doi = normalizeDOIValue(item.doi);
                 if ((!existing.pdfUrl || existing.pdfUrl.includes('doi.org')) && item.pdfUrl && !item.pdfUrl.includes('doi.org')) existing.pdfUrl = item.pdfUrl;
                 if ((!existing.abstract || existing.abstract.startsWith('No abstract')) && item.abstract) existing.abstract = item.abstract;
+                if (!existing.fullAbstract && item.fullAbstract) existing.fullAbstract = item.fullAbstract;
                 if ((!existing.journal || existing.journal.includes('Repository')) && item.journal) existing.journal = item.journal;
+                if (!existing.volume && item.volume) existing.volume = item.volume;
+                if (!existing.issue && item.issue) existing.issue = item.issue;
+                if (!existing.pages && item.pages) existing.pages = item.pages;
+                if (!existing.publisher && item.publisher) existing.publisher = item.publisher;
+                if ((!existing.authorIds || !existing.authorIds.length) && item.authorIds?.length) existing.authorIds = item.authorIds;
+                if ((!existing.indexKeywords || !existing.indexKeywords.length) && item.indexKeywords?.length) existing.indexKeywords = item.indexKeywords;
+                if ((!existing.keywords || !existing.keywords.length) && item.keywords?.length) existing.keywords = item.keywords;
+                if (existing.citedBy == null && item.citedBy != null) existing.citedBy = item.citedBy;
                 if (existing.language === 'Language not specified' && item.language) existing.language = normalizeLanguage(item.language);
                 if (!existing.source.split(' / ').includes(item.source)) existing.source = `${existing.source} / ${item.source}`;
             });
@@ -1361,25 +1408,41 @@
                 </label>`).join('');
         }
 
-        function reconstructOpenAlexAbstract(invIndex) {
-            if (!invIndex) return 'No abstract text available directly from repository.';
+        function reconstructOpenAlexAbstractFull(invIndex) {
+            if (!invIndex) return '';
             const words = [];
             Object.entries(invIndex).forEach(([word, positions]) => positions.forEach(pos => words[pos] = word));
-            return words.filter(Boolean).join(' ').slice(0, 300) + '...';
+            return words.filter(Boolean).join(' ').trim();
+        }
+        function reconstructOpenAlexAbstract(invIndex) {
+            const full = reconstructOpenAlexAbstractFull(invIndex);
+            return full ? full.slice(0, 300) + '...' : 'No abstract text available directly from repository.';
         }
 
         function mapOpenAlexItem(item, sourceName, forcedType) {
+            const fullAbs = reconstructOpenAlexAbstractFull(item.abstract_inverted_index);
+            const firstPage = item.biblio?.first_page;
+            const lastPage = item.biblio?.last_page;
+            const pages = firstPage ? (lastPage && lastPage !== firstPage ? `${firstPage}-${lastPage}` : String(firstPage)) : '';
             return {
                 id: `${sourceName.toLowerCase().replace(/\s+/g,'-')}-${item.id || Math.random().toString(36).slice(2)}`,
-                title: item.title || 'Untitled Academic Article',
+                title: stripHtmlTags(item.title) || 'Untitled Academic Article',
                 authors: (item.authorships || []).map(a => a.author?.display_name).filter(Boolean).join(', ') || 'Unknown Authors',
+                authorIds: (item.authorships || []).map(a => (a.author?.orcid || a.author?.id || '').replace(/^https?:\/\/(orcid\.org|openalex\.org)\//i, '')).filter(Boolean),
                 year: item.publication_year || 'N/A',
                 journal: item.primary_location?.source?.display_name || item.best_oa_location?.source?.display_name || 'Open Repository',
+                volume: item.biblio?.volume || '',
+                issue: item.biblio?.issue || '',
+                pages,
+                publisher: item.primary_location?.source?.host_organization_name || '',
                 doi: normalizeDOIValue(item.doi) || null,
                 language: normalizeLanguage(item.language),
                 pdfUrl: item.best_oa_location?.pdf_url || item.open_access?.oa_url || item.primary_location?.pdf_url || item.doi || null,
-                abstract: reconstructOpenAlexAbstract(item.abstract_inverted_index),
+                abstract: fullAbs ? fullAbs.slice(0, 300) + '...' : 'No abstract text available directly from repository.',
+                fullAbstract: fullAbs,
                 keywords: (item.keywords || []).map(k => k.display_name || k.keyword || k).filter(Boolean),
+                indexKeywords: (item.concepts || item.topics || []).slice(0, 6).map(c => c.display_name).filter(Boolean),
+                citedBy: typeof item.cited_by_count === 'number' ? item.cited_by_count : null,
                 source: sourceName,
                 type: forcedType || normalizeDocType(item.type, 'article'),
                 peerReviewed: item.type !== 'preprint'
@@ -1412,14 +1475,19 @@
                         if (Array.isArray(data.results) && data.results.length) {
                             return data.results.map(item => ({
                                 id: `core-${item.id || Math.random().toString(36).slice(2)}`,
-                                title: item.title || 'Untitled Repository Work',
+                                title: stripHtmlTags(item.title) || 'Untitled Repository Work',
                                 authors: (item.authors || []).map(a => typeof a === 'string' ? a : a?.name).filter(Boolean).join(', ') || 'Repository Contributor',
                                 year: item.yearPublished || (item.publishedDate ? String(item.publishedDate).slice(0,4) : 'N/A'),
                                 journal: item.journals?.[0]?.title || item.publisher || item.dataProviders?.[0]?.name || 'CORE Open Repository',
+                                volume: item.volume || '',
+                                issue: item.issue || '',
+                                pages: item.pages || '',
+                                publisher: item.publisher || '',
                                 doi: normalizeDOIValue(item.doi) || null,
                                 language: normalizeLanguage(item.language?.name || item.language),
                                 pdfUrl: item.downloadUrl || item.sourceFulltextUrls?.[0] || (item.doi ? `https://doi.org/${normalizeDOIValue(item.doi)}` : null),
                                 abstract: item.abstract ? String(item.abstract).slice(0, 300) + '...' : 'Open repository publication aggregated via CORE.',
+                                fullAbstract: item.abstract ? stripHtmlTags(item.abstract) : '',
                                 keywords: Array.isArray(item.fieldOfStudy) ? item.fieldOfStudy : [],
                                 source: 'CORE Aggregator',
                                 type: normalizeDocType(item.documentType, 'article'),
@@ -1460,7 +1528,7 @@
                     id: `arxiv-${id}`, title, authors: authors || 'arXiv Contributors',
                     year: published ? new Date(published).getFullYear() : 'N/A',
                     journal: 'arXiv Open Preprint Server', doi: null, language: 'English',
-                    pdfUrl: pdfLink, abstract: summary.slice(0, 300) + '...', keywords: [],
+                    pdfUrl: pdfLink, abstract: summary.slice(0, 300) + '...', fullAbstract: summary, keywords: [],
                     source: 'arXiv', type: 'preprint', peerReviewed: false
                 };
             });
@@ -1477,15 +1545,21 @@
             return res.flatMap(r => r.results || []).map(item => {
                 const bib = item.bibjson || {};
                 const doi = normalizeDOIValue((bib.identifier || []).find(i => i.type === 'doi')?.id) || null;
+                const pages = bib.start_page ? (bib.end_page && bib.end_page !== bib.start_page ? `${bib.start_page}-${bib.end_page}` : String(bib.start_page)) : '';
                 return {
                     id: `doaj-${item.id || Math.random().toString(36).slice(2)}`,
-                    title: bib.title || 'Untitled DOAJ Paper',
+                    title: stripHtmlTags(bib.title) || 'Untitled DOAJ Paper',
                     authors: (bib.author || []).map(a => a.name).join(', ') || 'DOAJ Contributor',
                     year: bib.year || 'N/A',
                     journal: bib.journal?.title || 'Directory of Open Access Journals',
+                    volume: bib.journal?.volume || '',
+                    issue: bib.journal?.number || '',
+                    pages,
+                    publisher: bib.journal?.publisher || '',
                     doi, language: normalizeLanguage(bib.journal?.language || bib.language),
                     pdfUrl: (bib.link || []).find(l => l.type === 'fulltext')?.url || (doi ? `https://doi.org/${doi}` : null),
                     abstract: bib.abstract ? String(bib.abstract).slice(0, 300) + '...' : 'Peer-reviewed open access journal publication.',
+                    fullAbstract: bib.abstract ? stripHtmlTags(bib.abstract) : '',
                     keywords: Array.isArray(bib.subject) ? bib.subject.map(x => typeof x === 'string' ? x : (x.term || x.name)).filter(Boolean) : [],
                     source: 'DOAJ', type: 'article', peerReviewed: true
                 };
@@ -1507,13 +1581,15 @@
                                 const doi = normalizeDOIValue(getM('dc.identifier.doi')[0]) || null;
                                 return {
                                     id: `doab-${book.handle || book.id}`,
-                                    title: getM('dc.title')[0] || book.name || 'Open Access Book',
+                                    title: stripHtmlTags(getM('dc.title')[0] || book.name) || 'Open Access Book',
                                     authors: getM('dc.contributor.author').join(', ') || 'DOAB Author',
                                     year: (getM('dc.date.issued')[0] || '').slice(0, 4) || 'N/A',
                                     journal: getM('publisher.name')[0] || 'Directory of Open Access Books (DOAB)',
+                                    publisher: getM('publisher.name')[0] || '',
                                     doi, language: normalizeLanguage(getM('dc.language')[0]),
                                     pdfUrl: getM('dc.identifier.uri')[0] || (doi ? `https://doi.org/${doi}` : null),
                                     abstract: (getM('dc.description.abstract')[0] || 'Open access book indexed in DOAB.').slice(0, 300) + '...',
+                                    fullAbstract: stripHtmlTags(getM('dc.description.abstract')[0] || ''),
                                     keywords: getM('dc.subject.other'), source: 'DOAB', type: 'book', peerReviewed: true
                                 };
                             });
@@ -1538,14 +1614,19 @@
             ));
             return res.flatMap(r => r.resultList?.result || []).map(item => ({
                 id: `epmc-${item.id || Math.random().toString(36).slice(2)}`,
-                title: item.title || 'Untitled Biomedical Paper',
+                title: stripHtmlTags(item.title) || 'Untitled Biomedical Paper',
                 authors: item.authorString || 'Europe PMC Contributors',
                 year: item.pubYear || 'N/A',
                 journal: item.journalTitle || 'Europe PMC / PubMed Central',
+                volume: item.journalVolume || '',
+                issue: item.issue || '',
+                pages: item.pageInfo || '',
                 doi: normalizeDOIValue(item.doi) || null,
                 language: normalizeLanguage(item.language),
                 pdfUrl: item.pmcid ? `https://europepmc.org/articles/${item.pmcid}?pdf=render` : (item.doi ? `https://doi.org/${item.doi}` : `https://europepmc.org/article/${item.source}/${item.id}`),
                 abstract: item.abstractText ? String(item.abstractText).slice(0, 300) + '...' : 'Biomedical open access full-text publication.',
+                fullAbstract: item.abstractText ? stripHtmlTags(item.abstractText) : '',
+                citedBy: typeof item.citedByCount === 'number' ? item.citedByCount : null,
                 keywords: [], source: 'Europe PMC', type: 'article', peerReviewed: true
             }));
         }
@@ -1593,19 +1674,24 @@
         // 8. Semantic Scholar
         async function fetchSemanticScholar(plan) {
             const term = plan.doiTarget || plan.primaryTerm;
-            const r = await fetch(`https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(term)}&offset=0&limit=100&fields=paperId,title,authors,year,venue,externalIds,isOpenAccess,openAccessPdf,abstract`, { signal: AbortSignal.timeout(10000) }).catch(() => null);
+            const r = await fetch(`https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(term)}&offset=0&limit=100&fields=paperId,title,authors,year,venue,journal,citationCount,externalIds,isOpenAccess,openAccessPdf,abstract`, { signal: AbortSignal.timeout(10000) }).catch(() => null);
             if (!r || !r.ok) return [];
             const data = await r.json();
             return (data.data || []).filter(p => p.isOpenAccess || p.openAccessPdf?.url).map(p => ({
                 id: `s2-${p.paperId || Math.random().toString(36).slice(2)}`,
-                title: p.title || 'Untitled Work',
+                title: stripHtmlTags(p.title) || 'Untitled Work',
                 authors: (p.authors || []).map(a => a.name).join(', ') || 'Unknown Author',
+                authorIds: (p.authors || []).map(a => a.authorId).filter(Boolean),
                 year: p.year || 'N/A',
-                journal: p.venue || 'Semantic Scholar Graph',
+                journal: p.journal?.name || p.venue || 'Semantic Scholar Graph',
+                volume: p.journal?.volume || '',
+                pages: p.journal?.pages || '',
                 doi: normalizeDOIValue(p.externalIds?.DOI) || null,
                 language: 'Language not specified',
                 pdfUrl: p.openAccessPdf?.url || (p.externalIds?.DOI ? `https://doi.org/${p.externalIds.DOI}` : null),
                 abstract: p.abstract ? p.abstract.slice(0, 300) + '...' : 'Indexed open access publication metadata.',
+                fullAbstract: p.abstract ? stripHtmlTags(p.abstract) : '',
+                citedBy: typeof p.citationCount === 'number' ? p.citationCount : null,
                 keywords: [], source: 'Semantic Scholar', type: 'article', peerReviewed: true
             }));
         }
@@ -1839,12 +1925,149 @@
             generateCitationsText();
         }
 
+        function parseAuthorList(authorsStr) {
+            const raw = String(authorsStr || '').trim();
+            if (!raw) return [{ literal: 'Unknown Author', family: 'Unknown Author', given: '', initials: '' }];
+            const placeholders = /^(unknown authors?|repository contributor|arxiv contributors?|doaj contributor|doab author|europe pmc contributors?|unpaywall author|scopus author)$/i;
+            if (placeholders.test(raw)) return [{ literal: raw, family: raw, given: '', initials: '' }];
+            const parts = raw.split(/\s*;\s*|\s*,\s*/).map(s => s.trim()).filter(Boolean);
+            return parts.map(name => {
+                const words = name.split(/\s+/).filter(Boolean);
+                if (words.length === 1) return { literal: name, family: name, given: '', initials: '' };
+                // Europe PMC style: "Smith J" or "Smith AB" (trailing 1-3 uppercase initials without periods)
+                const last = words[words.length - 1];
+                if (/^[A-Z]{1,3}$/.test(last) && words.length >= 2) {
+                    const family = words.slice(0, -1).join(' ');
+                    const initArr = last.split('');
+                    return {
+                        literal: name,
+                        family,
+                        given: initArr.map(c => `${c}.`).join(' '),
+                        initials: initArr.map(c => `${c}.`).join(' '),
+                        firstInitial: `${initArr[0]}.`
+                    };
+                }
+                const particles = new Set(['van', 'von', 'de', 'del', 'della', 'la', 'le', 'du', 'da', 'dos', 'das', 'al', 'el', 'bin', 'ibn', 'st.']);
+                let splitIdx = words.length - 1;
+                while (splitIdx > 1 && particles.has(words[splitIdx - 1].toLowerCase())) splitIdx--;
+                const family = words.slice(splitIdx).join(' ');
+                const givenWords = words.slice(0, splitIdx);
+                const given = givenWords.join(' ');
+                const initials = givenWords.map(w => w.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '')[0]).filter(Boolean).map(c => `${c.toUpperCase()}.`).join(' ');
+                const firstInitial = initials ? initials.split(' ')[0] : '';
+                return { literal: name, family, given, initials, firstInitial };
+            });
+        }
+
+        function formatAuthorsForStyle(authors, fmt) {
+            if (!authors.length) return 'Unknown Author';
+            if (authors.length === 1 && authors[0].literal && !authors[0].given) return authors[0].literal;
+            const fmtSurnameInitials = a => a.initials ? `${a.family}, ${a.initials}` : a.family;
+            const fmtSurnameFirstInit = a => a.firstInitial ? `${a.family}, ${a.firstInitial}` : a.family;
+            const fmtSurnameGiven = a => a.given ? `${a.family}, ${a.given}` : a.family;
+            const fmtGivenSurname = a => a.given ? `${a.given} ${a.family}` : a.family;
+            const fmtInitialsSurname = a => a.initials ? `${a.initials} ${a.family}` : a.family;
+
+            switch (fmt) {
+                case 'apa': {
+                    if (authors.length === 1) return fmtSurnameInitials(authors[0]);
+                    if (authors.length <= 20) {
+                        const list = authors.map(fmtSurnameInitials);
+                        return `${list.slice(0, -1).join(', ')}, & ${list[list.length - 1]}`;
+                    }
+                    const first19 = authors.slice(0, 19).map(fmtSurnameInitials).join(', ');
+                    return `${first19}, ... ${fmtSurnameInitials(authors[authors.length - 1])}`;
+                }
+                case 'mla': {
+                    if (authors.length === 1) return fmtSurnameGiven(authors[0]);
+                    if (authors.length === 2) return `${fmtSurnameGiven(authors[0])}, and ${fmtGivenSurname(authors[1])}`;
+                    return `${fmtSurnameGiven(authors[0])}, et al.`;
+                }
+                case 'chicago': {
+                    if (authors.length === 1) return fmtSurnameGiven(authors[0]);
+                    if (authors.length <= 3) {
+                        const rest = authors.slice(1).map(fmtGivenSurname);
+                        return `${fmtSurnameGiven(authors[0])}, ${rest.slice(0, -1).concat([`and ${rest[rest.length - 1]}`]).join(', ').replace(/^, /, '')}`;
+                    }
+                    return `${fmtSurnameGiven(authors[0])}, et al.`;
+                }
+                case 'ieee': {
+                    const list = authors.map(fmtInitialsSurname);
+                    if (list.length === 1) return list[0];
+                    if (list.length === 2) return `${list[0]} and ${list[1]}`;
+                    if (list.length > 6) return `${list[0]} et al.`;
+                    return `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`;
+                }
+                case 'harvard': {
+                    const list = authors.map(fmtSurnameFirstInit);
+                    if (list.length === 1) return list[0];
+                    if (list.length <= 3) return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+                    return `${list[0]} et al.`;
+                }
+                case 'bibtex': {
+                    return authors.map(fmtSurnameFirstInit).join(' and ');
+                }
+                default:
+                    return authors.map(a => a.literal).join(', ');
+            }
+        }
+
+        function ensureEndPunctuation(str, fallback = '.') {
+            const s = String(str || '').trim();
+            if (!s) return '';
+            return /[.!?]$/.test(s) ? s : `${s}${fallback}`;
+        }
+
+        function stripTrailingPunctuation(str) {
+            return String(str || '').trim().replace(/[.,;:]+$/, '');
+        }
+
+        function formatBibPages(pages) {
+            return String(pages || '').trim().replace(/\s*[–—-]\s*/g, '--');
+        }
+
+        function formatProsePages(pages) {
+            return String(pages || '').trim().replace(/\s*--\s*/g, '–').replace(/\s*-\s*/g, '–');
+        }
+
+        function bibtexEscape(value) {
+            return String(value || '')
+                .replace(/\\/g, '\\textbackslash{}')
+                .replace(/([{}%$&_#])/g, '\\$1')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function buildBibtexKey(item, usedKeys) {
+            const authors = parseAuthorList(item.authors);
+            const surname = (authors[0]?.family || 'Author').replace(/[^a-zA-Z0-9]/g, '') || 'Author';
+            const yr = String(item.year || '').replace(/[^0-9]/g, '') || 'nd';
+            const base = `${surname}${yr}`;
+            if (!usedKeys.has(base)) {
+                usedKeys.add(base);
+                return base;
+            }
+            const suffixes = 'abcdefghijklmnopqrstuvwxyz';
+            for (let i = 0; i < suffixes.length; i++) {
+                const cand = `${base}${suffixes[i]}`;
+                if (!usedKeys.has(cand)) {
+                    usedKeys.add(cand);
+                    return cand;
+                }
+            }
+            const fallback = `${base}_${usedKeys.size + 1}`;
+            usedKeys.add(fallback);
+            return fallback;
+        }
+
         function generateCitationsText() {
             const box = document.getElementById('citation-text-box');
             let items = Array.from(state.selectedArticles.values());
-            if (state.activeCitationFormat === 'apa') {
+            if (['apa', 'mla', 'chicago', 'harvard'].includes(state.activeCitationFormat)) {
                 items = items.sort((a, b) => {
-                    const cmp = String(a.authors || 'Unknown Author').toLowerCase().localeCompare(String(b.authors || 'Unknown Author').toLowerCase());
+                    const fa = (parseAuthorList(a.authors)[0]?.family || '').toLowerCase();
+                    const fb = (parseAuthorList(b.authors)[0]?.family || '').toLowerCase();
+                    const cmp = fa.localeCompare(fb);
                     if (cmp !== 0) return cmp;
                     const yc = (parseInt(a.year) || 9999) - (parseInt(b.year) || 9999);
                     return yc !== 0 ? yc : String(a.title || '').localeCompare(String(b.title || ''));
@@ -1855,40 +2078,160 @@
                 box.textContent = 'No articles selected. Select article checkboxes in search results to generate citations.';
                 return;
             }
-            box.textContent = items.map((item, idx) => formatSingleCitation(item, state.activeCitationFormat, idx)).join('\n\n');
+            const usedKeys = new Set();
+            const formatted = items.map((item, idx) => formatSingleCitation(item, state.activeCitationFormat, idx, usedKeys));
+            box.innerHTML = formatted.map(f => f.html).join('\n\n');
+            box.dataset.plainText = formatted.map(f => f.plain).join('\n\n');
         }
 
-        function bibtexEscape(value) { return String(value || '').replace(/([{}])/g, '\\$1').replace(/\s+/g, ' ').trim(); }
+        function formatSingleCitation(item, fmt, idx, usedKeys = new Set()) {
+            const parsedAuthors = parseAuthorList(item.authors);
+            const authorText = formatAuthorsForStyle(parsedAuthors, fmt);
+            const rawTitle = stripHtmlTags(item.title || 'Untitled Work');
+            const titleNoTrail = stripTrailingPunctuation(rawTitle);
+            const year = item.year && item.year !== 'N/A' ? String(item.year) : 'n.d.';
+            const journal = stripTrailingPunctuation(stripHtmlTags(item.journal || 'Open Access Repository'));
+            const vol = String(item.volume || '').trim();
+            const issue = String(item.issue || '').trim();
+            const pages = formatProsePages(item.pages || '');
+            const url = item.doi ? `https://doi.org/${item.doi}` : (item.pdfUrl || '');
+            const e = escapeHtml;
 
-        function formatSingleCitation(item, fmt, idx) {
-            const authors = item.authors || 'Unknown Author';
-            const title = item.title || 'Untitled Work';
-            const year = item.year || 'n.d.';
-            const journal = item.journal || 'Open Access Repository';
-            const doi = item.doi ? `https://doi.org/${item.doi}` : item.pdfUrl || '';
             switch (fmt) {
-                case 'apa': return `${authors} (${year}). ${title}. ${journal}. ${doi}`;
-                case 'mla': return `${authors}. "${title}." ${journal}, ${year}, ${doi}.`;
-                case 'chicago': return `${authors}. "${title}." ${journal} (${year}). ${doi}.`;
-                case 'ieee': return `[${idx + 1}] ${authors}, "${title}," ${journal}, ${year}. [Online]. Available: ${doi}`;
-                case 'harvard': return `${authors}, ${year}. ${title}. ${journal}. Available at: ${doi}`;
-                case 'bibtex': {
-                    const citeKey = (authors.split(' ')[0] || 'Author') + year + (title.split(' ')[0] || 'Paper');
-                    const keywords = Array.isArray(item.keywords) ? item.keywords.join('; ') : '';
-                    return `@article{${citeKey.replace(/[^a-zA-Z0-9]/g, '')},\n  author = {${bibtexEscape(authors)}},\n  title = {${bibtexEscape(title)}},\n  journal = {${bibtexEscape(journal)}},\n  year = {${bibtexEscape(year)}},\n  doi = {${bibtexEscape(item.doi || '')}},\n  keywords = {${bibtexEscape(keywords)}},\n  url = {${bibtexEscape(doi)}}\n}`;
+                case 'apa': {
+                    const volIssuePlain = vol ? (issue ? `, ${vol}(${issue})` : `, ${vol}`) : '';
+                    const volIssueHtml = vol ? (issue ? `, <em>${e(vol)}</em>(${e(issue)})` : `, <em>${e(vol)}</em>`) : '';
+                    const pagePart = pages ? `, ${pages}` : '';
+                    const sourcePlain = `${journal}${volIssuePlain}${pagePart}.`;
+                    const sourceHtml = `<em>${e(journal)}</em>${volIssueHtml}${e(pagePart)}.`;
+                    const titlePart = ensureEndPunctuation(rawTitle, '.');
+                    const plain = `${authorText} (${year}). ${titlePart} ${sourcePlain}${url ? ' ' + url : ''}`;
+                    const html = `${e(authorText)} (${e(year)}). ${e(titlePart)} ${sourceHtml}${url ? ' ' + e(url) : ''}`;
+                    return { plain, html };
                 }
-                default: return `${authors} (${year}). ${title}. ${journal}.`;
+                case 'mla': {
+                    const titleQuoted = `"${ensureEndPunctuation(rawTitle, '.')}"`;
+                    const partsPlain = [journal];
+                    const partsHtml = [`<em>${e(journal)}</em>`];
+                    if (vol) { partsPlain.push(`vol. ${vol}`); partsHtml.push(`vol. ${e(vol)}`); }
+                    if (issue) { partsPlain.push(`no. ${issue}`); partsHtml.push(`no. ${e(issue)}`); }
+                    partsPlain.push(year); partsHtml.push(e(year));
+                    if (pages) { partsPlain.push(`pp. ${pages}`); partsHtml.push(`pp. ${e(pages)}`); }
+                    if (url) { partsPlain.push(url); partsHtml.push(e(url)); }
+                    const plain = `${stripTrailingPunctuation(authorText)}. ${titleQuoted} ${partsPlain.join(', ')}.`;
+                    const html = `${e(stripTrailingPunctuation(authorText))}. ${e(titleQuoted)} ${partsHtml.join(', ')}.`;
+                    return { plain, html };
+                }
+                case 'chicago': {
+                    const titleQuoted = `"${ensureEndPunctuation(rawTitle, '.')}"`;
+                    let pubPlain = journal;
+                    let pubHtml = `<em>${e(journal)}</em>`;
+                    if (vol) {
+                        pubPlain += ` ${vol}`;
+                        pubHtml += ` ${e(vol)}`;
+                        if (issue) { pubPlain += `, no. ${issue}`; pubHtml += `, no. ${e(issue)}`; }
+                    }
+                    pubPlain += ` (${year})`;
+                    pubHtml += ` (${e(year)})`;
+                    if (pages) { pubPlain += `: ${pages}`; pubHtml += `: ${e(pages)}`; }
+                    const plain = `${stripTrailingPunctuation(authorText)}. ${titleQuoted} ${pubPlain}.${url ? ' ' + url + '.' : ''}`;
+                    const html = `${e(stripTrailingPunctuation(authorText))}. ${e(titleQuoted)} ${pubHtml}.${url ? ' ' + e(url) + '.' : ''}`;
+                    return { plain, html };
+                }
+                case 'ieee': {
+                    const titleComma = /[.!?]$/.test(rawTitle) ? `"${rawTitle}"` : `"${titleNoTrail},"`;
+                    const partsPlain = [journal];
+                    const partsHtml = [`<em>${e(journal)}</em>`];
+                    if (vol) { partsPlain.push(`vol. ${vol}`); partsHtml.push(`vol. ${e(vol)}`); }
+                    if (issue) { partsPlain.push(`no. ${issue}`); partsHtml.push(`no. ${e(issue)}`); }
+                    if (pages) { partsPlain.push(`pp. ${pages}`); partsHtml.push(`pp. ${e(pages)}`); }
+                    partsPlain.push(year); partsHtml.push(e(year));
+                    const availPlain = url ? ` [Online]. Available: ${url}` : '';
+                    const availHtml = url ? ` [Online]. Available: ${e(url)}` : '';
+                    const plain = `[${idx + 1}] ${authorText}, ${titleComma} ${partsPlain.join(', ')}.${availPlain}`;
+                    const html = `[${idx + 1}] ${e(authorText)}, ${e(titleComma)} ${partsHtml.join(', ')}.${availHtml}`;
+                    return { plain, html };
+                }
+                case 'harvard': {
+                    const volPart = vol ? (issue ? `, ${vol}(${issue})` : `, ${vol}`) : '';
+                    const pagePart = pages ? `, pp. ${pages}` : '';
+                    const availPlain = url ? ` Available at: ${url}.` : '';
+                    const availHtml = url ? ` Available at: ${e(url)}.` : '';
+                    const plain = `${authorText} (${year}) '${titleNoTrail}', ${journal}${volPart}${pagePart}.${availPlain}`;
+                    const html = `${e(authorText)} (${e(year)}) '${e(titleNoTrail)}', <em>${e(journal)}</em>${e(volPart)}${e(pagePart)}.${availHtml}`;
+                    return { plain, html };
+                }
+                case 'bibtex': {
+                    const entryTypeMap = { article: 'ARTICLE', book: 'BOOK', thesis: 'PHDTHESIS', preprint: 'MISC' };
+                    const entryType = entryTypeMap[item.type] || 'ARTICLE';
+                    const citeKey = buildBibtexKey(item, usedKeys);
+                    const lines = [
+                        `\tauthor = {${bibtexEscape(authorText)}}`,
+                        `\ttitle = {${bibtexEscape(rawTitle)}}`,
+                        `\tyear = {${bibtexEscape(year)}}`,
+                        item.type === 'book'
+                            ? `\tpublisher = {${bibtexEscape(item.publisher || journal)}}`
+                            : `\tjournal = {${bibtexEscape(journal)}}`
+                    ];
+                    if (vol) lines.push(`\tvolume = {${bibtexEscape(vol)}}`);
+                    if (issue) lines.push(`\tnumber = {${bibtexEscape(issue)}}`);
+                    if (pages) lines.push(`\tpages = {${bibtexEscape(formatBibPages(item.pages))}}`);
+                    if (item.doi) lines.push(`\tdoi = {${bibtexEscape(item.doi)}}`);
+                    if (url) lines.push(`\turl = {${bibtexEscape(url)}}`);
+                    if (Array.isArray(item.authorIds) && item.authorIds.length) {
+                        lines.push(`\tauthor_ids = {${bibtexEscape(item.authorIds.join(';'))}}`);
+                    }
+                    const absText = item.fullAbstract || (item.abstract && !/^No abstract text|^Indexed in |^Open repository |^Biomedical open |^Direct open access /i.test(item.abstract) ? item.abstract : '');
+                    if (absText) lines.push(`\tabstract = {${bibtexEscape(stripHtmlTags(absText))}}`);
+                    if (Array.isArray(item.keywords) && item.keywords.length) {
+                        lines.push(`\tauthor_keywords = {${bibtexEscape(item.keywords.join('; '))}}`);
+                    }
+                    if (Array.isArray(item.indexKeywords) && item.indexKeywords.length) {
+                        lines.push(`\tindex_keywords = {${bibtexEscape(item.indexKeywords.join('; '))}}`);
+                    }
+                    const docTypeLabel = item.documentType || ({ article: 'Article', book: 'Book', preprint: 'Preprint', thesis: 'Thesis' }[item.type] || 'Article');
+                    lines.push(`\tdocument_type = {${bibtexEscape(docTypeLabel)}}`);
+                    if (item.citedBy != null) lines.push(`\tnote = {Cited by: ${item.citedBy}}`);
+                    if (item.source) lines.push(`\tsource = {${bibtexEscape(item.source)}}`);
+                    const plain = `@${entryType}{${citeKey},\n${lines.join(',\n')}\n}`;
+                    return { plain, html: e(plain) };
+                }
+                default: {
+                    const plain = `${authorText} (${year}). ${ensureEndPunctuation(rawTitle, '.')} ${journal}.`;
+                    return { plain, html: e(plain) };
+                }
             }
         }
 
-        function copyCitationsToClipboard() {
-            const text = document.getElementById('citation-text-box').textContent;
+        function getCitationsPlainText() {
+            const box = document.getElementById('citation-text-box');
+            return box.dataset.plainText || box.textContent;
+        }
+
+        async function copyCitationsToClipboard() {
+            const box = document.getElementById('citation-text-box');
+            const plain = getCitationsPlainText();
             window.logOmniActivity?.('citation_copy', { format: state.activeCitationFormat, selected_count: state.selectedArticles.size });
-            navigator.clipboard.writeText(text).then(() => alert('Citations successfully copied to clipboard!'));
+            try {
+                if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write && state.activeCitationFormat !== 'bibtex') {
+                    const htmlBody = box.innerHTML.replace(/\n\n/g, '<br><br>');
+                    await navigator.clipboard.write([
+                        new ClipboardItem({
+                            'text/plain': new Blob([plain], { type: 'text/plain' }),
+                            'text/html': new Blob([htmlBody], { type: 'text/html' })
+                        })
+                    ]);
+                } else {
+                    await navigator.clipboard.writeText(plain);
+                }
+                alert('Citations successfully copied to clipboard!');
+            } catch {
+                navigator.clipboard.writeText(plain).then(() => alert('Citations successfully copied to clipboard!'));
+            }
         }
 
         function downloadCitationsFile() {
-            const text = document.getElementById('citation-text-box').textContent;
+            const text = getCitationsPlainText();
             window.logOmniActivity?.('citation_export', { format: state.activeCitationFormat, selected_count: state.selectedArticles.size });
             const ext = state.activeCitationFormat === 'bibtex' ? 'bib' : 'txt';
             const a = document.createElement('a');
