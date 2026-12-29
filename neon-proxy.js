@@ -31,7 +31,7 @@ function getCorsHeaders(env, origin, reqHeaders = '') {
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': allowHeaders,
-    'Access-Control-Expose-Headers': 'x-omni-set-cookies, content-range, location',
+    'Access-Control-Expose-Headers': 'x-omni-set-cookies, set-auth-jwt, content-range, location',
     Vary: 'Origin',
   };
 }
