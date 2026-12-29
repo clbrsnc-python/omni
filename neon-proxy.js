@@ -63,6 +63,9 @@ function rewriteSetCookieForWorker(line) {
 }
 
 function rewriteNeonUrlToWorker(targetUrl, neonAuthBase, workerAuthBase) {
+  if (typeof targetUrl === 'string' && targetUrl.startsWith(neonAuthBase)) {
+    return workerAuthBase + targetUrl.slice(neonAuthBase.length);
+  }
   try {
     const parsed = new URL(targetUrl);
     const redirectUri = parsed.searchParams.get('redirect_uri');
