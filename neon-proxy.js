@@ -14,7 +14,7 @@ const DEFAULT_NEON_AUTH_ORIGIN = 'https://ep-noisy-field-bi9mg5p0.neonauth.c-5.a
 const DEFAULT_NEON_REST_ORIGIN = 'https://ep-noisy-field-bi9mg5p0.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1';
 const DEFAULT_ALLOWED_ORIGIN = 'https://clbrsnc-python.github.io';
 
-function getCorsHeaders(env, origin) {
+function getCorsHeaders(env, origin, reqHeaders = '') {
   const allowed = env.ALLOWED_ORIGIN || DEFAULT_ALLOWED_ORIGIN;
   const allowOrigin =
     allowed === '*'
@@ -23,11 +23,14 @@ function getCorsHeaders(env, origin) {
         ? origin
         : allowed;
 
+  const baseAllowHeaders = 'authorization, content-type, apikey, prefer, x-client-info, x-neon-client-info, x-omni-cookie, origin, accept, cache-control, pragma';
+  const allowHeaders = reqHeaders ? `${baseAllowHeaders}, ${reqHeaders}` : baseAllowHeaders;
+
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'authorization, content-type, apikey, prefer, x-client-info, x-omni-cookie, origin, accept',
+    'Access-Control-Allow-Headers': allowHeaders,
     'Access-Control-Expose-Headers': 'x-omni-set-cookies, content-range, location',
     Vary: 'Origin',
   };
@@ -75,7 +78,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const origin = req.headers.get('Origin') || '';
-    const cors = getCorsHeaders(env, origin);
+    const reqCorsHeaders = req.headers.get('Access-Control-Request-Headers') || '';
+    const cors = getCorsHeaders(env, origin, reqCorsHeaders);
 
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
