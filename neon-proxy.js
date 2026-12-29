@@ -188,33 +188,10 @@ export default {
       }
     }
 
-    // Rewrite Location header if Neon Auth redirects to its own *.aws.neon.tech URL or Google OAuth
+    // Rewrite Location header only if Neon Auth redirects to its own ep-*.neonauth.*.aws.neon.tech URL
     const location = outHeaders.get('Location');
-    if (location) {
-      outHeaders.set('Location', rewriteNeonUrlToWorker(location, neonAuthBase, workerAuthBase, sharedOAuthOrigin, url.origin));
-    }
-
-    // Rewrite Neon Auth URLs inside any /auth/* JSON response
-    const contentType = outHeaders.get('Content-Type') || '';
-    if (isAuth && contentType.includes('application/json')) {
-      const text = await upstreamRes.text();
-      try {
-        const json = JSON.parse(text);
-        if (json?.url && typeof json.url === 'string') {
-          json.url = rewriteNeonUrlToWorker(json.url, neonAuthBase, workerAuthBase, sharedOAuthOrigin, url.origin);
-        }
-        return new Response(JSON.stringify(json), {
-          status: upstreamRes.status,
-          statusText: upstreamRes.statusText,
-          headers: outHeaders,
-        });
-      } catch {
-        return new Response(text, {
-          status: upstreamRes.status,
-          statusText: upstreamRes.statusText,
-          headers: outHeaders,
-        });
-      }
+    if (location && location.startsWith(neonAuthBase)) {
+      outHeaders.set('Location', workerAuthBase + location.slice(neonAuthBase.length));
     }
 
     return new Response(upstreamRes.body, {
