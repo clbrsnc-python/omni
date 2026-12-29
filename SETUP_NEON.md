@@ -29,20 +29,30 @@ This package replaces Supabase with **Neon Postgres + Neon Auth + Neon Data API*
 1. Open the **SQL Editor** in Neon Console.
 2. Paste and run the entire contents of `neon/schema.sql`.
 
-### 3. Deploy the Cloudflare Worker (Scopus + CORS-free CORE/arXiv/DOAB)
+### 3. Deploy the Cloudflare Workers (Neon Mobile DNS Proxy + Scopus)
 1. Install Wrangler (`npm i -g wrangler`) and run `wrangler login`.
-2. Inside `cloudflare-worker/`, set your 3 secrets:
+2. **Deploy the Neon Auth/Data Proxy (`neon-proxy.js`)** so mobile carriers (Jio/Airtel 5G) never hit `*.aws.neon.tech` directly (including the Google OAuth callback):
+   ```bash
+   wrangler deploy neon-proxy.js --name omnischolar-neon-proxy --compatibility-date 2026-10-01
+   ```
+   Then in **Google Cloud Console → Credentials → OAuth 2.0 Client → Authorized redirect URIs**, add:
+   ```
+   https://omnischolar-neon-proxy.<your-subdomain>.workers.dev/auth/callback/google
+   ```
+   And in **Neon Auth → Trusted Domains**, ensure both `https://clbrsnc-python.github.io` and `https://omnischolar-neon-proxy.<your-subdomain>.workers.dev` are listed.
+3. **Deploy the Scopus/Proxy Worker (`scopus-search.js`)**:
+   Set your 3 secrets:
    ```bash
    wrangler secret put NEON_DATABASE_URL
    wrangler secret put NEON_AUTH_URL
    wrangler secret put SCOPUS_ENCRYPTION_SECRET
    ```
    *(Use a random string of at least 32 characters for `SCOPUS_ENCRYPTION_SECRET`.)*
-3. Deploy:
+   Deploy:
    ```bash
    wrangler deploy
    ```
-4. Copy the deployed worker URL (e.g., `https://omnischolar-scopus-worker.<your-subdomain>.workers.dev`).
+   Copy the deployed worker URL (e.g., `https://omnischolar-scopus-worker.<your-subdomain>.workers.dev`).
 
 ### 4. Update Configuration & Push to GitHub Pages
 1. Open `index.html` and replace the 3 constants near the top of the auth script:
