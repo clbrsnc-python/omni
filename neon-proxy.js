@@ -62,16 +62,38 @@ function rewriteSetCookieForWorker(line) {
   return segments.join('; ');
 }
 
-function rewriteNeonUrlToWorker(targetUrl, neonAuthBase, workerAuthBase) {
-  if (typeof targetUrl === 'string' && targetUrl.startsWith(neonAuthBase)) {
-    return workerAuthBase + targetUrl.slice(neonAuthBase.length);
+function getSharedOAuthOrigin(neonAuthBase) {
+  try {
+    const u = new URL(neonAuthBase);
+    const parts = u.hostname.split('.');
+    if (parts.length > 2 && parts[1].startsWith('neonauth')) {
+      return `${u.protocol}//${parts.slice(1).join('.')}`;
+    }
+  } catch {}
+  return 'https://neonauth.c-5.ap-southeast-1.aws.neon.tech';
+}
+
+function rewriteNeonUrlToWorker(targetUrl, neonAuthBase, workerAuthBase, sharedOAuthOrigin, workerOrigin) {
+  if (typeof targetUrl === 'string') {
+    if (targetUrl.startsWith(neonAuthBase)) {
+      return workerAuthBase + targetUrl.slice(neonAuthBase.length);
+    }
+    if (sharedOAuthOrigin && targetUrl.startsWith(`${sharedOAuthOrigin}/auth/`)) {
+      return `${workerOrigin}${targetUrl.slice(sharedOAuthOrigin.length)}`;
+    }
   }
   try {
     const parsed = new URL(targetUrl);
     const redirectUri = parsed.searchParams.get('redirect_uri');
-    if (redirectUri && redirectUri.startsWith(neonAuthBase)) {
-      parsed.searchParams.set('redirect_uri', workerAuthBase + redirectUri.slice(neonAuthBase.length));
-      return parsed.toString();
+    if (redirectUri) {
+      if (redirectUri.startsWith(neonAuthBase)) {
+        parsed.searchParams.set('redirect_uri', workerAuthBase + redirectUri.slice(neonAuthBase.length));
+        return parsed.toString();
+      }
+      if (sharedOAuthOrigin && redirectUri.startsWith(`${sharedOAuthOrigin}/auth/`)) {
+        parsed.searchParams.set('redirect_uri', `${workerOrigin}${redirectUri.slice(sharedOAuthOrigin.length)}`);
+        return parsed.toString();
+      }
     }
   } catch {}
   return targetUrl;
@@ -90,13 +112,16 @@ export default {
 
     const neonAuthBase = (env.NEON_AUTH_URL || DEFAULT_NEON_AUTH_ORIGIN).replace(/\/+$/, '');
     const neonRestBase = (env.NEON_DATA_API_URL || DEFAULT_NEON_REST_ORIGIN).replace(/\/+$/, '');
+    const sharedOAuthOrigin = getSharedOAuthOrigin(neonAuthBase);
     const workerAuthBase = `${url.origin}/auth`;
 
     let upstreamUrl = '';
     const isAuth = url.pathname === '/auth' || url.pathname.startsWith('/auth/');
     const isRest = url.pathname === '/rest' || url.pathname.startsWith('/rest/');
 
-    if (isAuth) {
+    if (url.pathname.startsWith('/auth/oauth/')) {
+      upstreamUrl = `${sharedOAuthOrigin}${url.pathname}${url.search}`;
+    } else if (isAuth) {
       const subPath = url.pathname.slice('/auth'.length);
       upstreamUrl = `${neonAuthBase}${subPath}${url.search}`;
     } else if (isRest) {
@@ -163,24 +188,20 @@ export default {
       }
     }
 
-    // Rewrite Location header if Neon Auth redirects to its own *.aws.neon.tech URL
+    // Rewrite Location header if Neon Auth redirects to its own *.aws.neon.tech URL or Google OAuth
     const location = outHeaders.get('Location');
     if (location) {
-      if (location.startsWith(neonAuthBase)) {
-        outHeaders.set('Location', workerAuthBase + location.slice(neonAuthBase.length));
-      } else if (location.includes('accounts.google.com')) {
-        outHeaders.set('Location', rewriteNeonUrlToWorker(location, neonAuthBase, workerAuthBase));
-      }
+      outHeaders.set('Location', rewriteNeonUrlToWorker(location, neonAuthBase, workerAuthBase, sharedOAuthOrigin, url.origin));
     }
 
-    // Rewrite Google OAuth redirect_uri in /auth/sign-in/social JSON response
+    // Rewrite Neon Auth URLs inside any /auth/* JSON response
     const contentType = outHeaders.get('Content-Type') || '';
-    if (isAuth && contentType.includes('application/json') && url.pathname.includes('/sign-in')) {
+    if (isAuth && contentType.includes('application/json')) {
       const text = await upstreamRes.text();
       try {
         const json = JSON.parse(text);
         if (json?.url && typeof json.url === 'string') {
-          json.url = rewriteNeonUrlToWorker(json.url, neonAuthBase, workerAuthBase);
+          json.url = rewriteNeonUrlToWorker(json.url, neonAuthBase, workerAuthBase, sharedOAuthOrigin, url.origin);
         }
         return new Response(JSON.stringify(json), {
           status: upstreamRes.status,
